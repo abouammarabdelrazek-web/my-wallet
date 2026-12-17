@@ -1,5 +1,5 @@
-const CACHE = 'mahfaza-v1';
-self.addEventListener('install', (event) => { self.skipWaiting(); });
+const CACHE = 'mahfaza-v2';
+self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (event) => { event.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
