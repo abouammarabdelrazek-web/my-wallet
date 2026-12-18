@@ -1,0 +1,401 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+    Wallet, CreditCard, Landmark, Smartphone, Signal, SatelliteDish, Globe, Zap, Store,
+    BarChart3, Megaphone, Coins, ShoppingBag, ShoppingCart, Car, Home as HomeIcon, Plane, Gift,
+    Briefcase, Banknote, Pill, Film, Shirt, Wrench, Circle, Target, Gem, ShieldCheck,
+    ArrowLeftRight, Save, Eye, Settings, HelpCircle, Plus, List, LayoutGrid, SlidersHorizontal,
+    Calendar, PiggyBank, Flag, Receipt, Handshake, Package, Layers, Clock, TrendingUp, TrendingDown,
+    PieChart, Trash2, Pencil, Search, Bell, Menu, X, MoreVertical, ChevronLeft, ChevronRight, Check,
+    Filter, Sparkles, ArrowLeft, ArrowUpRight, ArrowDownRight, Utensils, Building2, Copy, Info,
+} from 'lucide-react';
+import { Chart, registerables } from 'chart.js';
+import { Account, formatDay, todayISO, yesterdayISO } from './store';
+
+Chart.register(...registerables);
+Chart.defaults.font.family = 'Cairo, system-ui, -apple-system, Tahoma, sans-serif';
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#93a7c4';
+
+/* ------------------------------------------------------------------ money */
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+export function cleanAmount(raw: string) {
+    const latin = raw.replace(/[٠-٩]/g, (digit) => String(AR_DIGITS.indexOf(digit)));
+    const stripped = latin.replace(/[^\d.]/g, '');
+    const parts = stripped.split('.');
+    if (parts.length === 1) return parts[0];
+    return `${parts[0]}.${parts.slice(1).join('').slice(0, 2)}`;
+}
+
+let AMOUNTS_HIDDEN = false;
+export function setAmountsHidden(hidden: boolean) { AMOUNTS_HIDDEN = hidden; }
+
+export function money(value: number) {
+    if (AMOUNTS_HIDDEN) return '••••';
+    const safe = Number.isFinite(value) ? value : 0;
+    return safe.toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+
+export function Amount({ value, sign }: { value: number; sign?: string }) {
+    return <span className="w-amt" dir="ltr">{sign ? <span className="w-sign">{sign}</span> : null}<bdi>{money(value)}</bdi><span className="w-cur" dir="rtl">ج.م</span></span>;
+}
+
+export function formatDateAr(iso?: string) {
+    if (!iso || iso.length < 10) return iso || '';
+    const parts = iso.split('-');
+    const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    const index = Number(parts[1]) - 1;
+    return `${Number(parts[2])} ${months[index] || ''} ${parts[0]}`;
+}
+
+export function accountName(wallet: any, id?: string) {
+    const found = wallet.accounts.filter((account: Account) => account.id === id)[0];
+    return found ? found.name : 'حساب محذوف';
+}
+
+export function dayLabel(date: string) {
+    if (date === todayISO()) return 'النهاردة';
+    if (date === yesterdayISO()) return 'امبارح';
+    return formatDay(date);
+}
+
+/* ------------------------------------------------------------------ icons */
+const ICONS: Record<string, any> = {
+    cash: Banknote, card: CreditCard, bank: Landmark, phone: Smartphone, signal: Signal,
+    dish: SatelliteDish, globe: Globe, bolt: Zap, store: Store, chart: BarChart3,
+    megaphone: Megaphone, coin: Coins, bag: Wallet, cart: ShoppingCart, car: Car,
+    home: HomeIcon, plane: Plane, gift: Gift, briefcase: Briefcase, wallet: Wallet,
+    pill: Pill, film: Film, shirt: Shirt, tools: Wrench, dot: Circle, target: Target,
+    gem: Gem, shield: ShieldCheck, exchange: ArrowLeftRight, save: Save, eye: Eye,
+    gear: Settings, help: HelpCircle, plus: Plus, list: List, grid: LayoutGrid,
+    sliders: SlidersHorizontal, calendar: Calendar, piggy: PiggyBank, flag: Flag,
+    receipt: Receipt, handshake: Handshake, package: Package, layers: Layers, clock: Clock,
+    trend: TrendingUp, pie: PieChart, building: Building2, utensils: Utensils, copy: Copy,
+};
+
+const EMOJI_TO_ICON: Record<string, string> = {
+    '💵': 'cash', '💳': 'card', '🏦': 'bank', '📱': 'phone', '📶': 'signal', '📡': 'dish',
+    '🌐': 'globe', '⚡': 'bolt', '🏪': 'store', '📈': 'chart', '📣': 'megaphone', '🪙': 'coin',
+    '💰': 'bag', '🛒': 'cart', '🚗': 'car', '🏠': 'home', '✈️': 'plane', '🎁': 'gift',
+    '💼': 'briefcase', '👛': 'wallet', '🟠': 'phone', '💠': 'globe', '🍽': 'utensils',
+    '💊': 'pill', '🎬': 'film', '👕': 'shirt', '🧰': 'tools', '•': 'dot', '⇄': 'exchange',
+    '📊': 'chart', '🎯': 'target', '🛍': 'bag',
+};
+
+export function iconKey(value?: string) {
+    if (!value) return 'wallet';
+    if (ICONS[value]) return value;
+    return EMOJI_TO_ICON[value] || 'wallet';
+}
+
+export function Icon({ name, size = 20, stroke = 1.9 }: { name?: string; size?: number; stroke?: number }) {
+    const Glyph = ICONS[iconKey(name)] || Wallet;
+    return <Glyph size={size} strokeWidth={stroke} aria-hidden="true" />;
+}
+
+export const ICON_CHOICES = [
+    'cash', 'card', 'bank', 'phone', 'signal', 'dish', 'globe', 'bolt', 'store', 'chart',
+    'megaphone', 'coin', 'bag', 'cart', 'car', 'home', 'plane', 'gift', 'briefcase', 'wallet',
+];
+
+const DEFAULT_ICONS: Record<string, string> = {
+    cash: 'cash', card: 'card', invest: 'chart', 'ads-center': 'megaphone', 'ads-lala': 'megaphone', fawry: 'exchange',
+};
+
+const ACCOUNT_COLORS: Record<string, string> = {
+    cash: '#22c55e', card: '#38bdf8', invest: '#a78bfa',
+    'ads-center': '#fbbf24', 'ads-lala': '#f472b6', fawry: '#22d3ee',
+};
+
+export const PALETTE = [
+    '#22c55e', '#38bdf8', '#a78bfa', '#fbbf24', '#f472b6', '#22d3ee',
+    '#fb923c', '#f87171', '#94a3b8', '#84cc16', '#e60000', '#00a651',
+    '#ff7900', '#6f2c91', '#0ea5e9', '#0b3d91', '#00b3a4', '#f0b90b',
+];
+
+const WALLET_PRESETS: { keys: string[]; color: string; icon: string }[] = [
+    { keys: ['فودافون', 'vodafone'], color: '#e60000', icon: 'signal' },
+    { keys: ['اتصالات', 'etisalat'], color: '#00a651', icon: 'dish' },
+    { keys: ['اورنج', 'أورنج', 'orange'], color: '#ff7900', icon: 'phone' },
+    { keys: ['انستاباي', 'إنستاباي', 'instapay'], color: '#00b3a4', icon: 'bolt' },
+    { keys: ['cib'], color: '#0b3d91', icon: 'bank' },
+    { keys: ['وي', 'we pay', 'wepay'], color: '#6f2c91', icon: 'globe' },
+    { keys: ['فوري', 'fawry'], color: '#22d3ee', icon: 'store' },
+    { keys: ['بينانس', 'binance', 'كريبتو'], color: '#f0b90b', icon: 'coin' },
+    { keys: ['باي بال', 'paypal'], color: '#0ea5e9', icon: 'globe' },
+    { keys: ['بنك', 'bank'], color: '#0b3d91', icon: 'bank' },
+    { keys: ['محفظة', 'wallet'], color: '#fb923c', icon: 'phone' },
+    { keys: ['كاش', 'نقدي'], color: '#22c55e', icon: 'cash' },
+    { keys: ['كارت', 'فيزا', 'visa', 'ماستر'], color: '#38bdf8', icon: 'card' },
+    { keys: ['استثمار', 'بورصة', 'أسهم'], color: '#a78bfa', icon: 'chart' },
+    { keys: ['اعلانات', 'إعلانات'], color: '#fbbf24', icon: 'megaphone' },
+];
+
+export function suggestFor(name: string) {
+    const text = (name || '').trim().toLowerCase();
+    if (!text) return null;
+    for (let i = 0; i < WALLET_PRESETS.length; i += 1) {
+        const preset = WALLET_PRESETS[i];
+        if (preset.keys.some((key) => text.indexOf(key) !== -1)) return preset;
+    }
+    return null;
+}
+
+function hashOf(text: string) {
+    let sum = 0;
+    for (let i = 0; i < text.length; i += 1) sum = (sum * 31 + text.charCodeAt(i)) % 9973;
+    return sum;
+}
+
+export const FALLBACK_COLORS = ['#fb923c', '#38bdf8', '#a78bfa', '#4ade80', '#f472b6', '#facc15', '#22d3ee', '#94a3b8'];
+
+export function accountIcon(account: Account, icons?: Record<string, string>) {
+    if (icons && icons[account.id]) return icons[account.id];
+    const suggestion = suggestFor(account.name);
+    if (suggestion) return suggestion.icon;
+    return DEFAULT_ICONS[account.id] || 'wallet';
+}
+
+export function accountColor(account: Account) {
+    if (account.color) return account.color;
+    return ACCOUNT_COLORS[account.id] || FALLBACK_COLORS[hashOf(account.id) % FALLBACK_COLORS.length];
+}
+
+export const CAT_STYLE: Record<string, { icon: string; color: string }> = {
+    'أكل وشرب': { icon: 'utensils', color: '#fb7185' },
+    'مواصلات': { icon: 'car', color: '#38bdf8' },
+    'بيت': { icon: 'home', color: '#a78bfa' },
+    'شغل': { icon: 'briefcase', color: '#4ade80' },
+    'صحة': { icon: 'pill', color: '#c084fc' },
+    'ترفيه': { icon: 'film', color: '#facc15' },
+    'ملابس': { icon: 'shirt', color: '#22d3ee' },
+    'تانية': { icon: 'dot', color: '#94a3b8' },
+    'راتب': { icon: 'bag', color: '#4ade80' },
+    'إعلانات': { icon: 'megaphone', color: '#fb923c' },
+    'شغل حر': { icon: 'tools', color: '#38bdf8' },
+    'استثمار': { icon: 'chart', color: '#a78bfa' },
+    'هدية': { icon: 'gift', color: '#f472b6' },
+};
+
+export function catStyle(name?: string) {
+    const key = name || 'تانية';
+    return CAT_STYLE[key] || { icon: 'dot', color: FALLBACK_COLORS[hashOf(key) % FALLBACK_COLORS.length] };
+}
+
+/* ------------------------------------------------------------------ atoms */
+export function ScreenHead({ title, icon, onBack, right }: { title: string; icon?: string; onBack?: () => void; right?: React.ReactNode }) {
+    return <div className="w-head">
+        <div className="w-head-title">{icon ? <span className="w-head-icon" aria-hidden="true"><Icon name={icon} size={20} /></span> : null}<h1>{title}</h1></div>
+        {onBack ? <button type="button" className="w-ico-btn" onClick={onBack} aria-label="رجوع"><ChevronLeft size={22} /></button> : <span className="w-ico-ghost" />}
+    </div>;
+}
+
+export function Card({ children, className = '', style }: { children?: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+    return <div className={`w-card ${className}`} style={style}>{children}</div>;
+}
+
+export function SectionHead({ title, action }: { title: string; action?: React.ReactNode }) {
+    return <div className="w-section-head"><h2>{title}</h2>{action || null}</div>;
+}
+
+export function Pill({ children, tone = 'green', onClick }: { children: React.ReactNode; tone?: string; onClick?: () => void }) {
+    return <button type="button" className={`w-pill is-${tone}`} onClick={onClick}>{children}</button>;
+}
+
+export function Bar({ share, color, height = 8 }: { share: number; color: string; height?: number }) {
+    return <span className="w-bar-track" style={{ height }}><span className="w-bar-fill" style={{ width: `${Math.min(Math.max(share, 1.5), 100)}%`, background: color }} /></span>;
+}
+
+export function Empty({ icon, title, note }: { icon: string; title: string; note?: string }) {
+    return <div className="w-empty">
+        <span className="w-empty-ico" aria-hidden="true"><Icon name={icon} size={26} /></span>
+        <strong>{title}</strong>
+        {note ? <span>{note}</span> : null}
+    </div>;
+}
+
+export function Btn({ children, variant = 'primary', onClick, className = '', type = 'button' }: { children: React.ReactNode; variant?: string; onClick?: () => void; className?: string; type?: 'button' | 'submit' }) {
+    return <button type={type} className={`w-btn is-${variant} ${className}`} onClick={onClick}>{children}</button>;
+}
+
+export function Field({ label, value, onChange, type, ltr, placeholder }: { label: string; value: string; onChange: (value: string) => void; type?: string; ltr?: boolean; placeholder?: string }) {
+    const id = React.useMemo(() => `f-${Math.random().toString(36).slice(2, 8)}`, []);
+    return <label className="w-field" htmlFor={id}>
+        <span className="w-field-label">{label}</span>
+        <input id={id} className="w-input" type={type || 'text'} dir={ltr ? 'ltr' : undefined} placeholder={placeholder}
+            value={value} onChange={(event) => onChange(event.target.value)} />
+    </label>;
+}
+
+export function DateField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+    return <label className="w-field">
+        <span className="w-field-label">{label}</span>
+        <input className="w-input" type="date" dir="ltr" value={value} onChange={(event) => onChange(event.target.value)} />
+    </label>;
+}
+
+export function Chips({ options, value, onChange }: { options: { value: string; label: string }[]; value: string; onChange: (value: string) => void }) {
+    return <div className="w-seg">
+        {options.map((option) => <button key={option.value} type="button"
+            className={`w-seg-item${value === option.value ? ' is-on' : ''}`}
+            onClick={() => onChange(option.value)}>{option.label}</button>)}
+    </div>;
+}
+
+export function AccountChips({ wallet, value, onChange }: { wallet: any; value: string; onChange: (value: string) => void }) {
+    return <div className="w-chip-wrap">
+        {wallet.accounts.map((account: Account) => <button key={account.id} type="button"
+            className={`w-chip${value === account.id ? ' is-on' : ''}`}
+            style={{ '--acc': accountColor(account) } as React.CSSProperties}
+            onClick={() => onChange(account.id)}>
+            <span className="w-chip-ico" aria-hidden="true"><Icon name={accountIcon(account, wallet.icons)} size={15} /></span>
+            {account.name}
+        </button>)}
+    </div>;
+}
+
+export function CatPicker({ options, value, onChange }: { options: string[]; value: string; onChange: (value: string) => void }) {
+    return <div className="w-cat-grid">
+        {options.map((name) => {
+            const look = catStyle(name);
+            return <button key={name} type="button"
+                className={`w-cat-tile${value === name ? ' is-on' : ''}`}
+                style={{ '--cat': look.color } as React.CSSProperties}
+                onClick={() => onChange(name)}>
+                <span className="w-cat-tile-ico" aria-hidden="true"><Icon name={look.icon} size={19} /></span>
+                <span>{name}</span>
+            </button>;
+        })}
+    </div>;
+}
+
+export function IconPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+    return <div className="w-field">
+        <span className="w-field-label">أيقونة الحساب</span>
+        <div className="w-icon-grid">
+            {ICON_CHOICES.map((item) => <button key={item} type="button"
+                className={`w-icon-cell${value === item ? ' is-on' : ''}`}
+                aria-label="أيقونة" aria-pressed={value === item}
+                onClick={() => onChange(item)}><Icon name={item} size={19} /></button>)}
+        </div>
+    </div>;
+}
+
+export function ColorPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+    return <div className="w-field">
+        <span className="w-field-label">لون الحساب</span>
+        <div className="w-swatches">
+            {PALETTE.map((item) => <button key={item} type="button"
+                className="w-swatch" aria-label={`لون ${item}`} aria-pressed={value === item}
+                style={{ background: item }} onClick={() => onChange(item)} />)}
+        </div>
+    </div>;
+}
+
+/* ------------------------------------------------------------------ tx rows */
+export function TxRow({ wallet, tx, manage, onDelete }: { wallet: any; tx: any; manage?: boolean; onDelete?: () => void }) {
+    const title = tx.t === 'tr' ? 'تحويل' : (tx.c || (tx.t === 'in' ? 'دخل' : 'مصروف'));
+    const detail = tx.t === 'tr'
+        ? `${accountName(wallet, tx.a)} ← ${accountName(wallet, tx.to)}`
+        : accountName(wallet, tx.a);
+    const look = tx.t === 'tr' ? { icon: 'exchange', color: '#a78bfa' } : catStyle(tx.c);
+    const tone = tx.t === 'in' ? 'is-in' : tx.t === 'tr' ? 'is-tr' : 'is-out';
+    return <div className="w-tx">
+        <span className={`w-tx-ico ${tone}`} style={{ '--cat': look.color } as React.CSSProperties} aria-hidden="true">
+            <Icon name={look.icon} size={18} />
+        </span>
+        <span className="w-tx-text">
+            <span className="w-tx-title">{title}</span>
+            <span className="w-tx-sub">{detail} · {dayLabel(tx.d)}{tx.n ? ` · ${tx.n}` : ''}</span>
+        </span>
+        <span className={`w-tx-amt ${tone}`}>
+            <Amount value={tx.amt} sign={tx.t === 'in' ? '+' : tx.t === 'out' ? '−' : ''} />
+        </span>
+        {manage ? <button type="button" className="w-tx-del" aria-label="حذف" onClick={onDelete}><Trash2 size={15} /></button> : null}
+    </div>;
+}
+
+export function TxList({ wallet, txs, manage, onDelete }: { wallet: any; txs: any[]; manage?: boolean; onDelete?: (id: string) => void }) {
+    return <div className="w-tx-list">
+        {txs.map((tx) => <TxRow key={tx.id} wallet={wallet} tx={tx} manage={manage}
+            onDelete={onDelete ? () => onDelete(tx.id) : undefined} />)}
+    </div>;
+}
+
+/* ------------------------------------------------------------------ charts */
+export function LineChart({ labels, values, color = '#22e07a', height = 170 }: { labels: string[]; values: number[]; color?: string; height?: number }) {
+    const ref = useRef<HTMLCanvasElement | null>(null);
+    const chart = useRef<any>(null);
+    useEffect(() => {
+        if (!ref.current) return;
+        const ctx = ref.current.getContext('2d');
+        const grad = ctx ? ctx.createLinearGradient(0, 0, 0, height) : null;
+        if (grad) { grad.addColorStop(0, `${color}66`); grad.addColorStop(1, `${color}00`); }
+        const data = {
+            labels,
+            datasets: [{
+                data: values, borderColor: color, borderWidth: 2.4, tension: 0.42,
+                fill: true, backgroundColor: grad || `${color}33`,
+                pointRadius: 0, pointHoverRadius: 4, pointBackgroundColor: color,
+            }],
+        };
+        if (chart.current) { chart.current.data = data as any; chart.current.update('none'); return; }
+        chart.current = new Chart(ref.current, {
+            type: 'line',
+            data: data as any,
+            options: {
+                responsive: true, maintainAspectRatio: false, animation: false,
+                plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                scales: {
+                    x: { grid: { display: false }, border: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 18, font: { size: 10 } } },
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { maxTicksLimit: 4, font: { size: 10 }, callback: (v: any) => Number(v).toLocaleString('en-US') } },
+                },
+            },
+        });
+        return () => { if (chart.current) { chart.current.destroy(); chart.current = null; } };
+    }, [JSON.stringify(values), JSON.stringify(labels), color]);
+    return <div className="w-chart-box" style={{ height }}><canvas ref={ref} /></div>;
+}
+
+export function Donut({ segments, size = 132, center, label }: { segments: { value: number; color: string }[]; size?: number; center?: string; label?: string }) {
+    const ref = useRef<HTMLCanvasElement | null>(null);
+    const chart = useRef<any>(null);
+    useEffect(() => {
+        if (!ref.current) return;
+        const data = {
+            labels: segments.map((s, i) => `s${i}`),
+            datasets: [{ data: segments.map((s) => s.value || 0.0001), backgroundColor: segments.map((s) => s.color), borderWidth: 0, hoverOffset: 0 }],
+        };
+        if (chart.current) { chart.current.data = data as any; chart.current.update('none'); return; }
+        chart.current = new Chart(ref.current, {
+            type: 'doughnut',
+            data: data as any,
+            options: {
+                responsive: true, maintainAspectRatio: false, animation: false, cutout: '74%',
+                plugins: { legend: { display: false }, tooltip: { enabled: false } },
+            },
+        });
+        return () => { if (chart.current) { chart.current.destroy(); chart.current = null; } };
+    }, [JSON.stringify(segments.map((s) => [s.value, s.color]))]);
+    return <div className="w-donut" style={{ width: size, height: size }}>
+        <canvas ref={ref} />
+        {center ? <span className="w-donut-center"><b>{center}</b>{label ? <em>{label}</em> : null}</span> : null}
+    </div>;
+}
+
+/* ------------------------------------------------------------------ misc */
+export function Toast({ text }: { text: string }) {
+    if (!text) return null;
+    return <div className="w-toast">{text}</div>;
+}
+
+export function useToast() {
+    const [text, setText] = useState('');
+    const timer = useRef<any>(null);
+    const show = (value: string) => {
+        setText(value);
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = setTimeout(() => setText(''), 3200);
+    };
+    return { text, show };
+}
