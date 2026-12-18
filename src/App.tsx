@@ -579,18 +579,20 @@ function ProfileSheet({ wallet, onClose }: { wallet: Wallet; onClose: () => void
 
 function Drawer({ open, onClose, path, hidden, onToggleHidden, wallet }: { open: boolean; onClose: () => void; path: string; hidden: boolean; onToggleHidden: () => void; wallet: Wallet }) {
     const [profileOpen, setProfileOpen] = useState(false);
+    const [photoBroken, setPhotoBroken] = useState(false);
     if (!open) return null;
-    const profile = wallet.profile || { name: 'Abu Ammar', avatar: '' };
+    const profile = wallet.profile || { name: 'أبو عمار', avatar: '' };
+    const photo = !photoBroken && profile.avatar ? profile.avatar : '';
     return createPortal(<div className="w-layer" dir="rtl" lang="ar">
         <button type="button" className="w-scrim" aria-label="اقفل القايمة" onClick={onClose} />
         <aside className="w-drawer" role="dialog" aria-modal="true" aria-label="القايمة">
             <button type="button" className="w-drawer-head" onClick={() => setProfileOpen(true)}>
                 <span className="w-avatar" aria-hidden="true">
-                    {profile.avatar ? <img src={profile.avatar} alt="" /> : (profile.name.trim().slice(0, 1) || 'A').toUpperCase()}
+                    {photo ? <img src={photo} alt="" onError={() => setPhotoBroken(true)} /> : (profile.name.trim().slice(0, 1) || 'أ')}
                 </span>
                 <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3, alignItems: 'flex-start' }}>
-                    <strong style={{ fontSize: 14 }}>{profile.name || 'Abu Ammar'}</strong>
-                    <span style={{ fontSize: 11, color: 'var(--muted)' }}>My Wallet · عدّل</span>
+                    <strong style={{ fontSize: 14 }}>{profile.name || 'أبو عمار'}</strong>
+                    <span style={{ fontSize: 11, color: 'var(--muted)' }}>My Wallet</span>
                 </div>
             </button>
             <div className="w-drawer-nav">

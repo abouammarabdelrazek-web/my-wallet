@@ -835,13 +835,13 @@ export function ProfileEditor({ wallet, compact }: { wallet: any; compact?: bool
     const file = useRef<HTMLInputElement>(null);
     const dirty = name.trim() !== (wallet.profile ? wallet.profile.name : '') || avatar !== (wallet.profile ? wallet.profile.avatar : '');
     const save = () => {
-        wallet.setProfile({ name: name.trim() || 'Abu Ammar', avatar });
+        wallet.setProfile({ name: name.trim() || 'أبو عمار', avatar });
         setNote('اتحفظ الاسم والصورة.');
     };
     return <div className="w-profile">
         <div className="w-profile-top">
             <button type="button" className="w-avatar w-avatar-lg" onClick={() => file.current && file.current.click()} aria-label="اختار صورة">
-                {avatar ? <img src={avatar} alt="" /> : <span>{((name.trim() || 'A').slice(0, 1)).toUpperCase()}</span>}
+                {avatar ? <img src={avatar} alt="" onError={() => setAvatar('')} /> : <span>{(name.trim() || 'أ').slice(0, 1)}</span>}
             </button>
             <div className="w-profile-actions">
                 <Btn variant="ghost" onClick={() => file.current && file.current.click()}>اختار صورة</Btn>

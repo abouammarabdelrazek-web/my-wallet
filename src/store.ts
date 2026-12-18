@@ -39,7 +39,7 @@ const LOYALTY_KEY = 'w1.loyalty';
 const RATES_KEY = 'w1.rates';
 const ICONS_KEY = 'w1.icons';
 const PROFILE_KEY = 'w1.profile';
-const DEFAULT_PROFILE: Profile = { name: 'Abu Ammar', avatar: '' };
+const DEFAULT_PROFILE: Profile = { name: 'أبو عمار', avatar: '' };
 const EMPTY_LIST: never[] = [];
 const EMPTY_ICONS: Record<string, string> = {};
 
