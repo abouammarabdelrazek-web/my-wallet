@@ -1,4 +1,5 @@
-const CACHE = 'mahfaza-v6';
+const CACHE = 'mahfaza-v7';
+const NET_TIMEOUT = 3500;
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 
@@ -10,6 +11,17 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting();
+});
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    promise.then((value) => { clearTimeout(timer); resolve(value); }, (error) => { clearTimeout(timer); reject(error); });
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
@@ -18,16 +30,24 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+
+    /* الصفحة: الشبكة الأول — عشان أي نشر جديد يبان من أول فتحة، والكاش بس لو النت وقع */
     if (isPage) {
-      const cached = await cache.match(event.request, { ignoreSearch: true });
-      const update = fetch(event.request, { cache: 'no-store' })
-        .then((fresh) => { if (fresh && fresh.ok) cache.put(event.request, fresh.clone()); return fresh; })
-        .catch(() => null);
-      if (cached) { event.waitUntil(update); return cached; }
-      const fresh = await update;
-      if (fresh) return fresh;
-      throw new Error('offline');
+      try {
+        const fresh = await withTimeout(fetch(event.request, { cache: 'no-store' }), NET_TIMEOUT);
+        if (fresh && fresh.ok) {
+          cache.put(event.request, fresh.clone());
+          return fresh;
+        }
+        throw new Error('bad');
+      } catch (error) {
+        const cached = await cache.match(event.request, { ignoreSearch: true });
+        if (cached) return cached;
+        throw error;
+      }
     }
+
+    /* ملفات البناء بأسماء متغيرة (index-xxxx.js): الكاش أول، ولو مش موجود نجيب من الشبكة */
     const cached = await cache.match(event.request, { ignoreSearch: true });
     if (cached) return cached;
     const network = await fetch(event.request);

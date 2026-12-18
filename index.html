@@ -16,11 +16,11 @@
 <meta name="description" content="إدارة مالية شخصية متكاملة" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>My Wallet</title>
-  <script type="module" crossorigin src="./assets/index-Dxr8jPXk.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BL_zeGSJ.css">
+  <script type="module" crossorigin src="./assets/index-BGSqcdg5.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DxE9ELCy.css">
 </head>
 <body>
 <div id="root"></div>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/my-wallet/sw.js",{scope:"/my-wallet/"}).catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/my-wallet/sw.js",{scope:"/my-wallet/"}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});var done=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(done)return;done=true;window.location.reload();});});}</script>
 </body>
 </html>
