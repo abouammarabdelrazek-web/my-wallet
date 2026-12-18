@@ -4,7 +4,7 @@ import * as S from './sync';
 export type SyncStatus = 'off' | 'out' | 'syncing' | 'synced' | 'pending' | 'error' | 'conflict';
 
 
-const mergeList = (localList: any[], remoteList: any[]) => {
+export const mergeList = (localList: any[], remoteList: any[]) => {
     const map = new Map<string, any>();
     (remoteList || []).forEach((item, i) => { if (item && typeof item === 'object') map.set(String(item.id || ('r' + i)), item); });
     (localList || []).forEach((item, i) => {
@@ -15,7 +15,7 @@ const mergeList = (localList: any[], remoteList: any[]) => {
     return Array.from(map.values());
 };
 
-const mergeDoc = (local: any, remote: any) => {
+export const mergeDoc = (local: any, remote: any) => {
     if (!local) return remote;
     if (!remote) return local;
     const accounts = mergeList(local.accounts || [], remote.accounts || []);
@@ -190,10 +190,19 @@ export function useSync(ready: boolean, payload: unknown, restore: (data: any) =
             armed.current = true;
             baseRev.current = S.readSync().rev;
             const pulled = await S.pullDoc();
-            if (pulled.ok && pulled.row && !S.readSync().pending) {
-                restore(pulled.row.payload);
+            if (pulled.ok && pulled.row) {
+                const local = payloadRef.current;
+                try { localStorage.setItem('w1.autoBackup', JSON.stringify({ at: new Date().toISOString(), why: 'signin', payload: local })); } catch (e) { /* ignore */ }
+                const next = isPristine(local) ? pulled.row.payload : mergeDoc(local, pulled.row.payload);
+                restore(next);
                 baseRev.current = Number(pulled.row.rev) || 0;
                 S.writeSync({ rev: baseRev.current, at: pulled.row.updated_at, pending: false });
+                const sent = await S.pushDoc(next, baseRev.current);
+                if (sent.ok) {
+                    baseRev.current = Number(sent.rev) || baseRev.current + 1;
+                    S.writeSync({ rev: baseRev.current, at: new Date().toISOString(), pending: false });
+                }
+                lastPushed.current = JSON.stringify(next);
                 mark('synced', pulled.row.updated_at);
             } else if (pulled.ok) {
                 mark('synced');
