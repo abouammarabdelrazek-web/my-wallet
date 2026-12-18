@@ -545,6 +545,7 @@ export function Budgets({ wallet }: { wallet: W }) {
 
 /* ------------------------------------------------------------------ goals */
 export function Goals({ wallet }: { wallet: W }) {
+    const [tab, setTab] = useState('goals');
     const [title, setTitle] = useState('');
     const [target, setTarget] = useState('');
     const [date, setDate] = useState('');
@@ -587,9 +588,33 @@ export function Goals({ wallet }: { wallet: W }) {
             <div style={{ marginTop: 10 }}><Bar share={totalTarget > 0 ? (totalSaved / totalTarget) * 100 : 0} color="#22e07a" height={10} /></div>
         </Card>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+        <Chips options={[{ value: 'goals', label: 'أهداف' }, { value: 'savings', label: 'مدخرات' }, { value: 'done', label: 'مكتملة' }]} value={tab} onChange={setTab} />
+
+        {tab === 'savings' ? <Card>
+            <SectionHead title="المدخرات" />
+            <div style={{ marginTop: 6 }}>
+                {wallet.goals.length === 0 ? <Empty icon="piggy" title="لسه مفيش مدخرات" note="ابدأ بهدف وحوّش فيه." />
+                    : wallet.goals.map((goal: any) => {
+                        const saved = Number(goal.saved) || 0;
+                        const share = goal.target > 0 ? Math.round((saved / goal.target) * 100) : 0;
+                        return <div className="w-list-line" key={goal.id}>
+                            <span>
+                                <span className="t" style={{ display: 'block' }}>{goal.title}</span>
+                                <span className="s">من أصل {formatMoney(goal.target)} · {share}%</span>
+                            </span>
+                            <span style={{ fontWeight: 800, fontSize: 13, color: '#7ff0b3' }}>{formatMoney(saved)}</span>
+                        </div>;
+                    })}
+            </div>
+        </Card> : null}
+
+        {tab !== 'savings' ? <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
             {wallet.goals.length === 0 ? <Card><Empty icon="target" title="لسه مفيش أهداف" note="ضيف هدفك الأول من تحت." /></Card>
-                : wallet.goals.map((goal: any) => {
+                : wallet.goals.filter((goal: any) => {
+                    const saved = Number(goal.saved) || 0;
+                    const finished = saved >= (Number(goal.target) || 0);
+                    return tab === 'done' ? finished : !finished;
+                }).map((goal: any) => {
                     const saved = Number(goal.saved) || 0;
                     const share = goal.target > 0 ? Math.round((saved / goal.target) * 100) : 0;
                     const finished = saved >= goal.target;
@@ -617,7 +642,9 @@ export function Goals({ wallet }: { wallet: W }) {
                         </div> : null}
                     </div>;
                 })}
-        </div>
+            {tab === 'done' && wallet.goals.filter((goal: any) => (Number(goal.saved) || 0) >= (Number(goal.target) || 0)).length === 0
+                ? <Card><Empty icon="target" title="لسه مفيش أهداف مكتملة" note="لما توصل ١٠٠٪ هتظهر هنا." /></Card> : null}
+        </div> : null}
 
         <Card>
             <SectionHead title="هدف جديد" />
