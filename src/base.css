@@ -11,7 +11,7 @@
   --ds-font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 }
 * { box-sizing: border-box; }
-body { background: linear-gradient(180deg, #0b1220 0%, #0a1526 100%); color: var(--ds-ink); font-family: var(--font, system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif); -webkit-font-smoothing: antialiased; }
+body { color: var(--ds-ink); font-family: var(--font, system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif); }
 .file-card { padding: max(16px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
 @media (min-width: 700px) { .file-card { padding: 28px 24px 40px; } }
 .file-card a { color: var(--ds-ink); }
