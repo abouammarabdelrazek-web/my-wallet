@@ -26,8 +26,9 @@ html.is-safe .w-stat {
     border: 1px solid #1e3a55 !important;
 }
 html.is-safe .w-nav-fab,
-html.is-safe .w-btn-primary {
+html.is-safe .w-btn.is-primary {
     background: #1ec97a !important;
     color: #04210f !important;
 }
+html.is-safe .w-btn.is-ghost { background: #10283d !important; color: #dbe7f7 !important; border-color: #1e3a55 !important; }
 html.is-safe .is-on { background: #14472f !important; border-color: #1ec97a !important; }

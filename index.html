@@ -20,7 +20,7 @@
 <body>
 <div id="root"></div>
 <script type="module" src="/src/main.tsx"></script>
-<script>if(location.search.indexOf("safe=1")!==-1)document.documentElement.classList.add("is-safe");</script>
+<script>if(location.search.indexOf("full=1")===-1)document.documentElement.classList.add("is-safe");</script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/my-wallet/sw.js",{scope:"/my-wallet/"}).then(function(reg){try{reg.update();}catch(e){}}).catch(function(){});var done=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(done)return;done=true;window.location.reload();});});}</script>
 </body>
 </html>

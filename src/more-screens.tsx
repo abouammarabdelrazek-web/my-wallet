@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSync } from './useSync';
+import { syncConfigured } from './sync';
 import { todayISO } from './store';
 import { Btn, Card, Field, Icon, ScreenHead, SectionHead, Toast, useToast } from './lib';
 
