@@ -620,6 +620,19 @@ function Welcome({ wallet, sync, onDone }: { wallet: Wallet; sync: ReturnType<ty
     const [pass, setPass] = useState('');
     const [busy, setBusy] = useState(false);
     const [note, setNote] = useState('');
+    const formRef = useRef<HTMLDivElement>(null);
+    /* شبكة أمان: بعض إصدارات WebView بتعبّي الحقول أوتوماتيك بعد الرسم.
+       بنمسح أي قيمة اتكتبت لوحدها أول ما الشاشة تفتح. */
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            const box = formRef.current;
+            if (!box) return;
+            box.querySelectorAll('input').forEach((el) => {
+                if (el.value) { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); }
+            });
+        }, 80);
+        return () => clearTimeout(timer);
+    }, [mode]);
     const finish = () => { try { window.localStorage.setItem('w1.welcomeDone', '1'); } catch (error) { /* ignore */ } onDone(); };
     const run = async (kind: 'in' | 'up') => {
         if (!mail.trim() || pass.length < 6) { setNote('اكتب إيميل صحيح وباسورد ٦ حروف على الأقل.'); return; }
