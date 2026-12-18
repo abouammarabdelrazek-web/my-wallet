@@ -615,6 +615,7 @@ function Drawer({ open, onClose, path, hidden, onToggleHidden, wallet }: { open:
 /* ------------------------------------------------------------------ welcome */
 function Welcome({ wallet, sync, onDone }: { wallet: Wallet; sync: ReturnType<typeof useSync>; onDone: () => void }) {
     const [mode, setMode] = useState<'choose' | 'in' | 'up'>('choose');
+    useEffect(() => { sync.clearError(); }, []);
     const [mail, setMail] = useState('');
     const [pass, setPass] = useState('');
     const [busy, setBusy] = useState(false);
@@ -642,10 +643,13 @@ function Welcome({ wallet, sync, onDone }: { wallet: Wallet; sync: ReturnType<ty
             <span className="w-help">من غير حساب: بياناتك بتتخزن على موبايلك بس. بحساب: بتتزامن وتفضل لو غيّرت الموبايل.</span>
         </div> : <div className="w-welcome-form">
             <SectionHead title={mode === 'up' ? 'حساب جديد' : 'تسجيل الدخول'} />
-            <Field label="الإيميل" value={mail} onChange={setMail} ltr placeholder="name@example.com" />
-            <Field label="الباسورد" value={pass} onChange={setPass} type="password" ltr placeholder="٦ حروف على الأقل" />
+            <Field label="الإيميل" value={mail} onChange={setMail} ltr placeholder="name@example.com" noFill />
+            <Field label="الباسورد" value={pass} onChange={setPass} type="password" ltr placeholder="٦ حروف على الأقل" noFill />
             {note ? <div className="w-help">{note}</div> : null}
             <Btn onClick={() => run(mode)}>{busy ? 'لحظة…' : mode === 'up' ? 'أنشئ الحساب' : 'دخول'}</Btn>
+            <Btn variant="ghost" onClick={() => { setMode(mode === 'up' ? 'in' : 'up'); setNote(''); }}>
+                {mode === 'up' ? 'عندي حساب — سجّل دخول' : 'أنشئ حساب جديد'}
+            </Btn>
             <button type="button" className="w-link-btn" onClick={() => { setMode('choose'); setNote(''); }}>رجوع</button>
         </div>}
     </div>;

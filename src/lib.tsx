@@ -489,11 +489,15 @@ export function Btn({ children, variant = 'primary', onClick, className = '', ty
     return <button type={type} className={`w-btn is-${variant} ${className}`} onClick={onClick}>{children}</button>;
 }
 
-export function Field({ label, value, onChange, type, ltr, placeholder }: { label: string; value: string; onChange: (value: string) => void; type?: string; ltr?: boolean; placeholder?: string }) {
+export function Field({ label, value, onChange, type, ltr, placeholder, noFill }: { label: string; value: string; onChange: (value: string) => void; type?: string; ltr?: boolean; placeholder?: string; noFill?: boolean }) {
     const id = React.useMemo(() => `f-${Math.random().toString(36).slice(2, 8)}`, []);
+    /* noFill: يمنع المتصفح/الـWebView إنه يعبّي الحقل أوتوماتيك بإيميل أو باسورد قديم */
+    const auto = noFill ? (type === 'password' ? 'new-password' : 'off') : undefined;
     return <label className="w-field" htmlFor={id}>
         <span className="w-field-label">{label}</span>
         <input id={id} className="w-input" type={type || 'text'} dir={ltr ? 'ltr' : undefined} placeholder={placeholder}
+            autoComplete={auto} autoCorrect={noFill ? 'off' : undefined} autoCapitalize={noFill ? 'none' : undefined}
+            spellCheck={noFill ? false : undefined} name={noFill ? id : undefined}
             value={value} onChange={(event) => onChange(event.target.value)} />
     </label>;
 }

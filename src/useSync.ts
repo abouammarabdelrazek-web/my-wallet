@@ -271,5 +271,5 @@ export function useSync(ready: boolean, payload: unknown, restore: (data: any) =
         }
     };
 
-    return { status, email, error, at, busy, pullForce, signIn: (m: string, p: string) => enter('in', m, p), signUp: (m: string, p: string) => enter('up', m, p), leave, syncNow: () => push(true), openRemote };
+    return { status, email, error, at, busy, clearError: () => setError(''), pullForce, signIn: (m: string, p: string) => enter('in', m, p), signUp: (m: string, p: string) => enter('up', m, p), leave, syncNow: () => push(true), openRemote };
 }

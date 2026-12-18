@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSync } from './useSync';
 import { syncConfigured } from './sync';
 import { todayISO } from './store';
@@ -66,7 +66,9 @@ export function Settings({ wallet, sync }: { wallet: W; sync: ReturnType<typeof 
     const [mail, setMail] = useState('');
     const [pass, setPass] = useState('');
     const [confirmClear, setConfirmClear] = useState(false);
+    const [tried, setTried] = useState(false);
     const toast = useToast();
+    useEffect(() => { sync.clearError(); }, []);
     const label = sync.status === 'synced' ? 'متزامن' : sync.status === 'syncing' ? 'بزامن…' : sync.status === 'pending' ? 'مستني نت' : sync.status === 'conflict' ? 'في نسخة أحدث' : sync.status === 'error' ? 'مشكلة' : 'مش داخل';
 
     const clear = () => {
@@ -88,20 +90,20 @@ export function Settings({ wallet, sync }: { wallet: W; sync: ReturnType<typeof 
                     <div className="w-kv"><dt>الحساب</dt><dd>{sync.email}</dd></div>
                     <div className="w-kv"><dt>الحالة</dt><dd style={{ color: sync.status === 'synced' ? '#7ff0b3' : '#ffd782' }}>{label}</dd></div>
                     <div className="w-kv"><dt>آخر مزامنة</dt><dd>{sync.at ? new Date(sync.at).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}</dd></div>
-                    {sync.error ? <div className="w-help">{sync.error}</div> : null}
+                    {tried && sync.error ? <div className="w-help">{sync.error}</div> : null}
                     <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
                         <Btn onClick={() => sync.pullForce()}>استرجاع من السحابة</Btn>
                         <Btn variant="ghost" onClick={() => sync.syncNow()}>ارفع دلوقتي</Btn>
                         <Btn variant="ghost" onClick={() => sync.leave()}>خروج</Btn>
                     </div>
                 </> : <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <Field label="الإيميل" value={mail} onChange={setMail} ltr />
-                    <Field label="الباسورد" value={pass} onChange={setPass} type="password" ltr />
+                    <Field label="الإيميل" value={mail} onChange={setMail} ltr noFill />
+                    <Field label="الباسورد" value={pass} onChange={setPass} type="password" ltr noFill />
                     <div style={{ display: 'flex', gap: 8 }}>
-                        <Btn onClick={() => sync.signIn(mail.trim(), pass)}>دخول</Btn>
-                        <Btn variant="ghost" onClick={() => sync.signUp(mail.trim(), pass)}>حساب جديد</Btn>
+                        <Btn onClick={() => { setTried(true); sync.signIn(mail.trim(), pass); }}>دخول</Btn>
+                        <Btn variant="ghost" onClick={() => { setTried(true); sync.signUp(mail.trim(), pass); }}>أنشئ حساب جديد</Btn>
                     </div>
-                    {sync.error ? <div className="w-help">{sync.error}</div> : null}
+                    {tried && sync.error ? <div className="w-help">{sync.error}</div> : null}
                 </div>}
             </div>
         </Card> : null}
