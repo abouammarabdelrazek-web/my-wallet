@@ -313,7 +313,11 @@ h1, h2, h3, p { margin: 0; }
 .w-bar-fill { display: block; height: 100%; border-radius: 999px; box-shadow: 0 0 12px rgba(0, 0, 0, 0.3); }
 
 /* ============================================================ charts */
-.w-chart-box { width: 100%; }
+.w-chart-box { width: 100%; position: relative; }
+.w-chart-skel { position: absolute; inset: 0; border-radius: 12px; display: block;
+  background: linear-gradient(100deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.085) 48%, rgba(255,255,255,0.035) 100%);
+  background-size: 220% 100%; animation: w-shimmer 1.3s ease-in-out infinite; }
+@keyframes w-shimmer { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
 .w-donut { position: relative; flex: none; }
 .w-donut canvas { width: 100% !important; height: 100% !important; }
 .w-donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }

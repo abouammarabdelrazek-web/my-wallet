@@ -539,6 +539,7 @@ async function loadChart() {
 export function LineChart({ labels, values, color = '#22e07a', height = 170 }: { labels: string[]; values: number[]; color?: string; height?: number }) {
     const ref = useRef<HTMLCanvasElement | null>(null);
     const chart = useRef<any>(null);
+    const [ready, setReady] = useState(false);
     useEffect(() => {
         let dead = false;
         (async () => {
@@ -555,7 +556,7 @@ export function LineChart({ labels, values, color = '#22e07a', height = 170 }: {
                     pointRadius: 0, pointHoverRadius: 4, pointBackgroundColor: color,
                 }],
             };
-            if (chart.current) { chart.current.data = data as any; chart.current.update('none'); return; }
+            if (chart.current) { chart.current.data = data as any; chart.current.update('none'); setReady(true); return; }
             chart.current = new ChartCtor(ref.current, {
                 type: 'line',
                 data: data as any,
@@ -571,7 +572,10 @@ export function LineChart({ labels, values, color = '#22e07a', height = 170 }: {
         })();
         return () => { dead = true; if (chart.current) { chart.current.destroy(); chart.current = null; } };
     }, [JSON.stringify(values), JSON.stringify(labels), color]);
-    return <div className="w-chart-box" style={{ height }}><canvas ref={ref} /></div>;
+    return <div className="w-chart-box" style={{ height }}>
+        {ready ? null : <span className="w-chart-skel" aria-hidden="true" />}
+        <canvas ref={ref} />
+    </div>;
 }
 
 export function Ring({ segments, size = 118, center, label }: { segments: { value: number; color: string }[]; size?: number; center?: string; label?: string }) {
