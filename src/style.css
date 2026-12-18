@@ -55,7 +55,7 @@ body::before {
 
 .file-card { padding: 0 !important; }
 a { color: inherit; text-decoration: none; }
-button { font-family: inherit; }
+button { font-family: inherit; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, p { margin: 0; }
 
 .w-app {
@@ -254,10 +254,11 @@ h1, h2, h3, p { margin: 0; }
 .w-chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; row-gap: 10px; }
 .w-chip {
     display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px;
-    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); color: var(--ink-2);
-    font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: none;
+    background: #10233a; border: 1px solid #23405f; color: var(--ink-2);
+    font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    box-shadow: none; outline: none; -webkit-appearance: none; appearance: none;
 }
-.w-chip.is-on { border: 2px solid var(--acc, var(--green)); background: rgba(255, 255, 255, 0.12); color: #fff; }
+.w-chip.is-on { border: 2px solid var(--acc, var(--green)); background: #1b3350; color: #fff; }
 .w-chip-ico { color: var(--acc, var(--green)); display: grid; place-items: center; }
 
 .w-icon-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
