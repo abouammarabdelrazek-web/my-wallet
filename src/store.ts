@@ -169,39 +169,35 @@ export function useWallet() {
     }, [indexSaved.ready]);
     const ready = accountsSaved.ready && indexSaved.ready && seededSaved.ready && budgetsSaved.ready && plannedSaved.ready && goalsSaved.ready && debtsSaved.ready && assetsSaved.ready && listsSaved.ready && warrantiesSaved.ready && loyaltySaved.ready && ratesSaved.ready && iconsSaved.ready && months.every((month) => hydrated.indexOf(month) !== -1);
 
-    /* تنظيف مرة واحدة: الحسابات الست اللي كان التطبيق بيضيفها لوحده بتتشال لو فاضية تمامًا
-       (رصيد افتتاحي صفر ومفيش أي حركة عليها). أي حساب فيه فلوس أو حركات بيفضل زي ما هو. */
-    const cleaned = useRef(false);
+    /* استرجاع الحسابات: لو حساب كان موجود في أي نسخة احتياطية تلقائية واختفى من القائمة،
+       بيرجع تاني بنفس الاسم والرصيد. إضافة بس — مفيش أي حذف. */
+    const restoredAccounts = useRef(false);
     useEffect(() => {
-        if (!accountsSaved.ready || !indexSaved.ready || cleaned.current) return;
-        cleaned.current = true;
+        if (!accountsSaved.ready || restoredAccounts.current) return;
+        restoredAccounts.current = true;
         try {
             const store = window.localStorage;
-            if (store.getItem('w1.cleanStart') === '1') return;
-            const used: Record<string, boolean> = {};
-            for (let i = 0; i < store.length; i += 1) {
-                const key = store.key(i) || '';
-                if (key.indexOf('w1.tx.') !== 0) continue;
+            const current = Array.isArray(accounts) ? accounts : [];
+            const have: Record<string, boolean> = {};
+            current.forEach((account) => { if (account && account.id) have[account.id] = true; });
+            const found: Account[] = [];
+            ['w1.autoBackup', 'w1.autoBackup.migrate'].forEach((key) => {
+                const raw = store.getItem(key);
+                if (!raw) return;
                 try {
-                    const list = JSON.parse(store.getItem(key) || '[]');
-                    if (!Array.isArray(list)) continue;
-                    list.forEach((tx: any) => {
-                        if (!tx) return;
-                        if (tx.a) used[String(tx.a)] = true;
-                        if (tx.to) used[String(tx.to)] = true;
+                    const snap = JSON.parse(raw);
+                    const list = snap && snap.payload && Array.isArray(snap.payload.accounts) ? snap.payload.accounts : [];
+                    list.forEach((account: any) => {
+                        if (!account || !account.id || !account.name) return;
+                        if (have[account.id]) return;
+                        have[account.id] = true;
+                        found.push({ id: account.id, name: account.name, opening: Number(account.opening) || 0, color: account.color });
                     });
                 } catch (error) { /* ignore */ }
-            }
-            const current = Array.isArray(accounts) ? accounts : [];
-            const keep = current.filter((account) => {
-                if (BUILTIN_ACCOUNT_IDS.indexOf(account.id) === -1) return true;
-                if (Number(account.opening)) return true;
-                return !!used[account.id];
             });
-            if (keep.length !== current.length) setAccounts(keep);
-            store.setItem('w1.cleanStart', '1');
+            if (found.length) setAccounts(current.concat(found));
         } catch (error) { /* ignore */ }
-    }, [accountsSaved.ready, indexSaved.ready]);
+    }, [accountsSaved.ready]);
 
     const hydrateMonth = (month: string, list: Tx[]) => {
         setByMonth((prev) => (prev[month] ? prev : { ...prev, [month]: list }));
