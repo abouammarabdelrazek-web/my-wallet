@@ -104,7 +104,7 @@ h1, h2, h3, p { margin: 0; }
 .w-more-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--green); font-weight: 700; background: none; border: 0; padding: 2px; cursor: pointer; }
 
 /* ============================================================ hero row */
-.w-hero-row { display: grid; grid-template-columns: 1fr 1.9fr; gap: 8px; align-items: stretch; }
+.w-hero-row { display: grid; grid-template-columns: 1fr 1.65fr; gap: 8px; align-items: stretch; }
 
 .w-ayah {
     position: relative; overflow: hidden; border-radius: 18px; order: 2;
@@ -112,19 +112,20 @@ h1, h2, h3, p { margin: 0; }
 }
 .w-ayah img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .w-money {
-    position: relative; overflow: hidden; border-radius: 18px; order: 1; padding: 11px 12px;
+    position: relative; overflow: hidden; border-radius: 16px; order: 1; padding: 9px 10px;
     display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-height: 0;
     background: linear-gradient(160deg, rgba(20, 58, 96, 0.95) 0%, rgba(8, 26, 48, 0.98) 100%);
     border: 1px solid rgba(60, 200, 160, 0.34);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
-.w-money { position: relative; padding: 11px 12px; }
+.w-money { position: relative; padding: 9px 10px; }
 .w-money-art { position: absolute; inset-inline-start: 10px; top: 10px; opacity: 0.9; }
 .w-money-art svg { width: 18px; height: 18px; }
 .w-money-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
-.w-money-label { font-size: 10.5px; color: #b7cde8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-money-label { font-size: 10px; color: #b7cde8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w-money-value { display: flex; align-items: baseline; gap: 3px; justify-content: flex-start; min-width: 0; overflow: hidden; }
-.w-money-value bdi { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; color: #fff; white-space: nowrap; }
+.w-money-value bdi { font-size: 17px; font-weight: 700; letter-spacing: -0.4px; color: #fff; white-space: nowrap; }
+.w-money-value .w-amt.is-long bdi { font-size: 13.5px; }
 .w-money-value .w-cur { font-size: 10px; color: #cfe0f5; font-weight: 700; margin-inline-start: 3px; }
 .w-money-art { display: flex; align-items: flex-end; justify-content: flex-start; gap: 4px; color: var(--gold); }
 .w-money-art .up { color: var(--green); }
@@ -425,7 +426,7 @@ h1, h2, h3, p { margin: 0; }
 /* ============================================================ label scale */
 .w-section-head h2 { font-size: 14px; }
 .w-money-label { font-size: 9.5px; }
-.w-acc-name { font-size: 10px; }
+.w-acc-name { font-size: 9px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.1; }
 .w-acc-val { font-size: 13px; }
 .w-acc-val bdi { font-size: 13px; }
 .w-tile-name { font-size: 9.5px; }

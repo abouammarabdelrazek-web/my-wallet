@@ -35,7 +35,8 @@ export function money(value: number) {
 }
 
 export function Amount({ value, sign }: { value: number; sign?: string }) {
-    return <span className="w-amt" dir="ltr">{sign ? <span className="w-sign">{sign}</span> : null}<bdi>{money(value)}</bdi><span className="w-cur" dir="rtl">ج.م</span></span>;
+    const text = money(value);
+    return <span className={'w-amt' + (text.length > 9 ? ' is-long' : '')} dir="ltr">{sign ? <span className="w-sign">{sign}</span> : null}<bdi>{text}</bdi><span className="w-cur" dir="rtl">ج.م</span></span>;
 }
 
 export function formatDateAr(iso?: string) {
