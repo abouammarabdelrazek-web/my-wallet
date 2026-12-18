@@ -16,6 +16,7 @@ import { Records, Stats, Expenses, Income, Budgets, Goals, Debts, Assets, Lists,
 
 type Wallet = ReturnType<typeof useWallet>;
 import { EXPENSE_CAT_NAMES as EXPENSE_CATS, suggestCat, loadCustomCats, saveCustomCat } from './lib';
+import { CATS_VERSION, MIGRATE_BACKUP_KEY, fingerprint, markMigrated, migrateCats, migratedVersion, saveCats } from './cats';
 const INCOME_CATS = ['راتب', 'إعلانات', 'شغل حر', 'استثمار', 'هدية', 'تانية'];
 
 function assetsTotal(wallet: Wallet) {
@@ -662,6 +663,24 @@ export function App() {
     }, []);
     useEffect(() => {
         if (wallet.ready) setSplash(false);
+    }, [wallet.ready]);
+
+    /* ترحيل الفئات: بيضيف رقم الفئة للحركات القديمة — لو أي رقم اتغير بيرجع من غير ما يلمس حاجة. */
+    useEffect(() => {
+        if (!wallet.ready) return;
+        if (migratedVersion() >= CATS_VERSION) return;
+        const before = wallet.exportData();
+        const fpBefore = fingerprint(before);
+        try { window.localStorage.setItem(MIGRATE_BACKUP_KEY, JSON.stringify({ at: new Date().toISOString(), fingerprint: fpBefore, payload: before })); } catch (e) { /* ignore */ }
+        const result = migrateCats(before);
+        if (fingerprint(result.payload) !== fpBefore) {
+            try { window.localStorage.setItem('w1.migrateError', 'fingerprint-mismatch'); } catch (e) { /* ignore */ }
+            return;
+        }
+        wallet.restoreData(result.payload);
+        saveCats(result.cats);
+        markMigrated();
+        try { window.localStorage.setItem('w1.migrateReport', JSON.stringify({ at: new Date().toISOString(), stats: result.stats, fingerprint: fpBefore })); } catch (e) { /* ignore */ }
     }, [wallet.ready]);
 
     useEffect(() => {
