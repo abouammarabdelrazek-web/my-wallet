@@ -1093,6 +1093,17 @@ export function Backup({ wallet }: { wallet: W }) {
                     navigator.clipboard.writeText(JSON.stringify(wallet.exportData()));
                     toast.show('اتنسخت نسختك الاحتياطية.');
                 }}><Icon name="copy" size={17} /> انسخ نسختي الاحتياطية</Btn>
+                <Btn variant="primary" onClick={() => {
+                    const blob = new Blob([JSON.stringify(wallet.exportData(), null, 2)], { type: 'application/json' });
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(blob);
+                    link.download = 'my-wallet-backup-' + todayISO() + '.json';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+                    toast.show('اتنزل ملف النسخة الاحتياطية على جهازك.');
+                }}><Icon name="save" size={17} /> نزّل نسخة احتياطية على جهازي</Btn>
                 <span className="w-field-label">الصق نسخة قديمة هنا للاسترجاع</span>
                 <textarea className="w-input" dir="ltr" rows={5} value={paste} onChange={(event) => setPaste(event.target.value)} placeholder="{ ... }" />
                 <Btn variant="ghost" onClick={() => {

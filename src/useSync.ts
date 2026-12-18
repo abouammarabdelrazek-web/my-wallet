@@ -3,6 +3,37 @@ import * as S from './sync';
 
 export type SyncStatus = 'off' | 'out' | 'syncing' | 'synced' | 'pending' | 'error' | 'conflict';
 
+
+const mergeList = (localList: any[], remoteList: any[]) => {
+    const map = new Map<string, any>();
+    (remoteList || []).forEach((item, i) => { if (item && typeof item === 'object') map.set(String(item.id || ('r' + i)), item); });
+    (localList || []).forEach((item, i) => {
+        if (!item || typeof item !== 'object') return;
+        const key = String(item.id || ('l' + i));
+        if (!map.has(key)) map.set(key, item);
+    });
+    return Array.from(map.values());
+};
+
+const mergeDoc = (local: any, remote: any) => {
+    if (!local) return remote;
+    if (!remote) return local;
+    const accounts = mergeList(local.accounts || [], remote.accounts || []);
+    const months = Array.from(new Set([...Object.keys(remote.tx || {}), ...Object.keys(local.tx || {})]));
+    const tx: any = {};
+    months.forEach((month) => { tx[month] = mergeList((local.tx || {})[month] || [], (remote.tx || {})[month] || []); });
+    const le = local.extra || {};
+    const re = remote.extra || {};
+    const extra: any = { ...re };
+    Object.keys(le).forEach((key) => {
+        const a = le[key];
+        const b = re[key];
+        if (Array.isArray(a) && Array.isArray(b)) extra[key] = mergeList(a, b);
+        else if (b === undefined) extra[key] = a;
+    });
+    return { ...remote, accounts, tx, extra };
+};
+
 export function useSync(ready: boolean, payload: unknown, restore: (data: any) => void) {
     const initial = S.readSession();
     const [email, setEmail] = useState(initial ? initial.email : '');
@@ -203,10 +234,20 @@ export function useSync(ready: boolean, payload: unknown, restore: (data: any) =
             const pulled = await S.pullDoc();
             if (!pulled.ok) { setError(pulled.error || 'مش عرفت أجيب بياناتك من السحابة.'); return false; }
             if (!pulled.row) { setError('مفيش نسخة محفوظة على السحابة للحساب ده.'); return false; }
-            restore(pulled.row.payload);
+            const before = payloadRef.current;
+            try { localStorage.setItem('w1.autoBackup', JSON.stringify({ at: new Date().toISOString(), payload: before })); } catch (e) { /* ignore */ }
+            const merged = mergeDoc(before, pulled.row.payload);
+            restore(merged);
             baseRev.current = Number(pulled.row.rev) || 0;
             S.writeSync({ rev: baseRev.current, at: pulled.row.updated_at, pending: false });
-            lastPushed.current = JSON.stringify(pulled.row.payload);
+            const sent = await S.pushDoc(merged, baseRev.current);
+            if (sent.ok) {
+                baseRev.current = Number(sent.rev) || baseRev.current + 1;
+                lastPushed.current = JSON.stringify(merged);
+                S.writeSync({ rev: baseRev.current, at: new Date().toISOString(), pending: false });
+            } else {
+                lastPushed.current = JSON.stringify(pulled.row.payload);
+            }
             mark('synced', pulled.row.updated_at);
             return true;
         } catch (failure) {
