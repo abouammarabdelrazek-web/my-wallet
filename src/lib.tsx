@@ -8,13 +8,8 @@ import {
     PieChart, Trash2, Pencil, Search, Bell, Menu, X, MoreVertical, ChevronLeft, ChevronRight, Check,
     Filter, Sparkles, ArrowLeft, ArrowUpRight, ArrowDownRight, Utensils, Building2, Copy, Info,
 } from 'lucide-react';
-import { Chart, registerables } from 'chart.js';
 import { Account, formatDay, todayISO, yesterdayISO } from './store';
 
-Chart.register(...registerables);
-Chart.defaults.font.family = 'Cairo, system-ui, -apple-system, Tahoma, sans-serif';
-Chart.defaults.font.size = 11;
-Chart.defaults.color = '#93a7c4';
 
 /* ------------------------------------------------------------------ money */
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -323,36 +318,53 @@ export function TxList({ wallet, txs, onOpen }: { wallet: any; txs: any[]; onOpe
 }
 
 /* ------------------------------------------------------------------ charts */
+let chartLib: any = null;
+async function loadChart() {
+    if (!chartLib) {
+        const mod: any = await import('chart.js/auto');
+        const Ctor = mod.default || mod.Chart;
+        Ctor.defaults.font.family = 'Cairo, system-ui, -apple-system, Tahoma, sans-serif';
+        Ctor.defaults.font.size = 11;
+        Ctor.defaults.color = '#93a7c4';
+        chartLib = Ctor;
+    }
+    return chartLib;
+}
+
 export function LineChart({ labels, values, color = '#22e07a', height = 170 }: { labels: string[]; values: number[]; color?: string; height?: number }) {
     const ref = useRef<HTMLCanvasElement | null>(null);
     const chart = useRef<any>(null);
     useEffect(() => {
-        if (!ref.current) return;
-        const ctx = ref.current.getContext('2d');
-        const grad = ctx ? ctx.createLinearGradient(0, 0, 0, height) : null;
-        if (grad) { grad.addColorStop(0, `${color}66`); grad.addColorStop(1, `${color}00`); }
-        const data = {
-            labels,
-            datasets: [{
-                data: values, borderColor: color, borderWidth: 2.4, tension: 0.42,
-                fill: true, backgroundColor: grad || `${color}33`,
-                pointRadius: 0, pointHoverRadius: 4, pointBackgroundColor: color,
-            }],
-        };
-        if (chart.current) { chart.current.data = data as any; chart.current.update('none'); return; }
-        chart.current = new Chart(ref.current, {
-            type: 'line',
-            data: data as any,
-            options: {
-                responsive: true, maintainAspectRatio: false, animation: false,
-                plugins: { legend: { display: false }, tooltip: { enabled: false } },
-                scales: {
-                    x: { grid: { display: false }, border: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 18, font: { size: 10 } } },
-                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { maxTicksLimit: 4, font: { size: 10 }, callback: (v: any) => Number(v).toLocaleString('en-US') } },
+        let dead = false;
+        (async () => {
+            const ChartCtor = await loadChart();
+            if (dead || !ref.current) return;
+            const ctx = ref.current.getContext('2d');
+            const grad = ctx ? ctx.createLinearGradient(0, 0, 0, height) : null;
+            if (grad) { grad.addColorStop(0, `${color}66`); grad.addColorStop(1, `${color}00`); }
+            const data = {
+                labels,
+                datasets: [{
+                    data: values, borderColor: color, borderWidth: 2.4, tension: 0.42,
+                    fill: true, backgroundColor: grad || `${color}33`,
+                    pointRadius: 0, pointHoverRadius: 4, pointBackgroundColor: color,
+                }],
+            };
+            if (chart.current) { chart.current.data = data as any; chart.current.update('none'); return; }
+            chart.current = new ChartCtor(ref.current, {
+                type: 'line',
+                data: data as any,
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: false,
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                    scales: {
+                        x: { grid: { display: false }, border: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 18, font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { maxTicksLimit: 4, font: { size: 10 }, callback: (v: any) => Number(v).toLocaleString('en-US') } },
+                    },
                 },
-            },
-        });
-        return () => { if (chart.current) { chart.current.destroy(); chart.current = null; } };
+            });
+        })();
+        return () => { dead = true; if (chart.current) { chart.current.destroy(); chart.current = null; } };
     }, [JSON.stringify(values), JSON.stringify(labels), color]);
     return <div className="w-chart-box" style={{ height }}><canvas ref={ref} /></div>;
 }
@@ -361,21 +373,25 @@ export function Donut({ segments, size = 132, center, label }: { segments: { val
     const ref = useRef<HTMLCanvasElement | null>(null);
     const chart = useRef<any>(null);
     useEffect(() => {
-        if (!ref.current) return;
-        const data = {
-            labels: segments.map((s, i) => `s${i}`),
-            datasets: [{ data: segments.map((s) => s.value || 0.0001), backgroundColor: segments.map((s) => s.color), borderWidth: 0, hoverOffset: 0 }],
-        };
-        if (chart.current) { chart.current.data = data as any; chart.current.update('none'); return; }
-        chart.current = new Chart(ref.current, {
-            type: 'doughnut',
-            data: data as any,
-            options: {
-                responsive: true, maintainAspectRatio: false, animation: false, cutout: '74%',
-                plugins: { legend: { display: false }, tooltip: { enabled: false } },
-            },
-        });
-        return () => { if (chart.current) { chart.current.destroy(); chart.current = null; } };
+        let dead = false;
+        (async () => {
+            const ChartCtor = await loadChart();
+            if (dead || !ref.current) return;
+            const data = {
+                labels: segments.map((s, i) => `s${i}`),
+                datasets: [{ data: segments.map((s) => s.value || 0.0001), backgroundColor: segments.map((s) => s.color), borderWidth: 0, hoverOffset: 0 }],
+            };
+            if (chart.current) { chart.current.data = data as any; chart.current.update('none'); return; }
+            chart.current = new ChartCtor(ref.current, {
+                type: 'doughnut',
+                data: data as any,
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: false, cutout: '74%',
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                },
+            });
+        })();
+        return () => { dead = true; if (chart.current) { chart.current.destroy(); chart.current = null; } };
     }, [JSON.stringify(segments.map((s) => [s.value, s.color]))]);
     return <div className="w-donut" style={{ width: size, height: size }}>
         <canvas ref={ref} />

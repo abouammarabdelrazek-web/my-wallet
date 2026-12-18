@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { readSession } from './sync';
 import { useLocalState } from './ui';
 
 export type Account = { id: string; name: string; opening: number; color?: string };
@@ -136,6 +137,7 @@ export function useWallet() {
     useEffect(() => {
         if (!seededSaved.ready || seeded) return;
         setSeeded(true);
+        if (readSession()) return; // فيه حساب سحابي: منعملش seed، بنستنى الاسترجاع
         if (!Array.isArray(accounts) || accounts.length === 0) setAccounts(DEFAULT_ACCOUNTS);
     }, [seededSaved.ready, seeded, accounts]);
 

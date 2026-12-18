@@ -70,17 +70,14 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
     return <>
         <div className="w-hero-row">
             <div className="w-ayah">
-                <img className="w-ayah-img" src="./ayah-card.jpg" alt="آية من سورة الكهف" />
+                <img className="w-ayah-img" src="./ayah-card.webp" width={732} height={245} decoding="async" alt="آية من سورة الكهف" />
             </div>
             <div className="w-money">
                 <div className="w-money-top">
                     <span className="w-money-label">إجمالي المال</span>
                 </div>
                 <div className="w-money-value"><Amount value={wallet.total} /></div>
-                <div className="w-money-art" aria-hidden="true">
-                    <Icon name="coin" size={30} />
-                    <span className="up"><Icon name="trend" size={22} /></span>
-                </div>
+                
                 <div className="w-money-foot">
                     <span>{monthTx.length} حركة الشهر ده</span>
                 </div>
