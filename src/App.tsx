@@ -57,6 +57,17 @@ function AyahCard() {
 }
 
 /* ------------------------------------------------------------------ home */
+const QUICK = [
+    { to: '/accounts', name: 'الحسابات', icon: 'wallet', color: '#f5b93b' },
+    { to: '/expenses', name: 'المصروفات', icon: 'cart', color: '#c084fc' },
+    { to: '/income', name: 'الإيرادات', icon: 'trend', color: '#22e07a' },
+    { to: '/report', name: 'التقارير', icon: 'chart', color: '#60a5fa' },
+    { to: '/budgets', name: 'الميزانيات', icon: 'pie', color: '#a78bfa' },
+    { to: '/goals', name: 'الأهداف', icon: 'target', color: '#38bdf8' },
+    { to: '/debts', name: 'الديون', icon: 'handshake', color: '#f0abfc' },
+    { to: '/assets', name: 'الأصول', icon: 'package', color: '#fbbf24' },
+];
+
 function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch: () => void; onAlerts: () => void; alerts: { text: string; tone: string }[] }) {
     const [detail, setDetail] = useState('');
     const [hideTotal, setHideTotal] = useState<boolean>(() => {
@@ -107,6 +118,13 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
             <span>الإجمالي <b>{money(wallet.total + assetsTotal(wallet))} ج.م</b></span>
         </div> : null}
 
+
+        <div className="w-quick-grid">
+            {QUICK.map((item) => <Link key={item.to} to={item.to} className="w-quick" style={{ '--tile-color': item.color } as React.CSSProperties}>
+                <span className="w-quick-ico" aria-hidden="true"><Icon name={item.icon} size={17} /></span>
+                <span className="w-quick-name">{item.name}</span>
+            </Link>)}
+        </div>
 
         <div>
             <SectionHead title="الحسابات" />
