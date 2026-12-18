@@ -19,6 +19,7 @@ export type ShopList = { id: string; title: string; a: string; items: ListItem[]
 export type Warranty = { id: string; product: string; until: string; n?: string };
 export type Loyalty = { id: string; store: string; number: string };
 export type Rate = { id: string; code: string; name: string; rate: number };
+export type Profile = { name: string; avatar: string };
 
 const ACCOUNTS_KEY = 'w1.accounts';
 const INDEX_KEY = 'w1.index';
@@ -37,6 +38,8 @@ const WARRANTY_KEY = 'w1.warranties';
 const LOYALTY_KEY = 'w1.loyalty';
 const RATES_KEY = 'w1.rates';
 const ICONS_KEY = 'w1.icons';
+const PROFILE_KEY = 'w1.profile';
+const DEFAULT_PROFILE: Profile = { name: 'Abu Ammar', avatar: '' };
 const EMPTY_LIST: never[] = [];
 const EMPTY_ICONS: Record<string, string> = {};
 
@@ -141,6 +144,7 @@ export function useWallet() {
     const [loyaltyRaw, setLoyalty, loyaltySaved] = useLocalState<Loyalty[]>(LOYALTY_KEY, EMPTY_LIST as Loyalty[]);
     const [ratesRaw, setRates, ratesSaved] = useLocalState<Rate[]>(RATES_KEY, EMPTY_LIST as Rate[]);
     const [iconsRaw, setIcons, iconsSaved] = useLocalState<Record<string, string>>(ICONS_KEY, EMPTY_ICONS);
+    const [profileRaw, setProfile, profileSaved] = useLocalState<Profile>(PROFILE_KEY, DEFAULT_PROFILE);
     const [byMonth, setByMonth] = useState<Record<string, Tx[]>>({});
     const [hydrated, setHydrated] = useState<string[]>([]);
 
@@ -182,7 +186,7 @@ export function useWallet() {
             });
         } catch (error) { /* ignore */ }
     }, [indexSaved.ready]);
-    const ready = accountsSaved.ready && indexSaved.ready && seededSaved.ready && budgetsSaved.ready && plannedSaved.ready && goalsSaved.ready && debtsSaved.ready && assetsSaved.ready && listsSaved.ready && warrantiesSaved.ready && loyaltySaved.ready && ratesSaved.ready && iconsSaved.ready && months.every((month) => hydrated.indexOf(month) !== -1);
+    const ready = accountsSaved.ready && indexSaved.ready && seededSaved.ready && budgetsSaved.ready && plannedSaved.ready && goalsSaved.ready && debtsSaved.ready && assetsSaved.ready && listsSaved.ready && warrantiesSaved.ready && loyaltySaved.ready && ratesSaved.ready && iconsSaved.ready && profileSaved.ready && months.every((month) => hydrated.indexOf(month) !== -1);
 
     /* استرجاع الحسابات: لو حساب كان موجود في أي نسخة احتياطية تلقائية واختفى من القائمة،
        بيرجع تاني بنفس الاسم والرصيد. إضافة بس — مفيش أي حذف. */
@@ -258,6 +262,11 @@ export function useWallet() {
         });
     };
 
+    const profile: Profile = {
+        name: String((profileRaw && (profileRaw as any).name) || DEFAULT_PROFILE.name),
+        avatar: String((profileRaw && (profileRaw as any).avatar) || ''),
+    };
+
     const exportData = () => ({
         app: 'mahfaza',
         version: 2,
@@ -274,6 +283,7 @@ export function useWallet() {
             loyalty: Array.isArray(loyaltyRaw) ? loyaltyRaw : [],
             rates: Array.isArray(ratesRaw) ? ratesRaw : [],
             icons: iconsRaw && typeof iconsRaw === 'object' ? iconsRaw : {},
+            profile: profile,
         },
     });
 
@@ -303,6 +313,9 @@ export function useWallet() {
             if (Array.isArray(extra.loyalty)) setLoyalty(clean(extra.loyalty));
             if (Array.isArray(extra.rates)) setRates(clean(extra.rates));
             if (extra.icons && typeof extra.icons === 'object') setIcons(extra.icons);
+            if (extra.profile && typeof extra.profile === 'object') {
+                setProfile({ name: String(extra.profile.name || DEFAULT_PROFILE.name), avatar: String(extra.profile.avatar || '') });
+            }
         }
     };
 
@@ -340,6 +353,8 @@ export function useWallet() {
         setIcons,
         exportData,
         restoreData,
+        profile,
+        setProfile,
         message: accountsSaved.message || indexSaved.message || seededSaved.message || '',
     };
 }

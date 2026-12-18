@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useSync } from './useSync';
 import { syncConfigured } from './sync';
 import { todayISO } from './store';
-import { Btn, Card, Field, Icon, ScreenHead, SectionHead, Toast, useToast } from './lib';
+import { Btn, Card, Field, Icon, ProfileEditor, ScreenHead, SectionHead, Toast, useToast } from './lib';
 
 type W = any;
 
@@ -77,6 +77,10 @@ export function Settings({ wallet, sync }: { wallet: W; sync: ReturnType<typeof 
 
     return <>
         <ScreenHead title="الإعدادات" icon="gear" onBack={() => back()} />
+        <Card>
+            <SectionHead title="الملف الشخصي" />
+            <div style={{ marginTop: 10 }}><ProfileEditor wallet={wallet} /></div>
+        </Card>
         {syncConfigured() ? <Card>
             <SectionHead title="المزامنة السحابية" />
             <div style={{ marginTop: 8 }}>

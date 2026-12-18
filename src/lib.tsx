@@ -797,3 +797,77 @@ export function useToast() {
     };
     return { text, show };
 }
+
+/* ------------------------------------------------------------------ profile */
+export function resizeAvatar(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('read'));
+        reader.onload = () => {
+            const image = new Image();
+            image.onerror = () => reject(new Error('decode'));
+            image.onload = () => {
+                try {
+                    const side = Math.min(image.width, image.height);
+                    const size = Math.min(256, side);
+                    const sx = (image.width - side) / 2;
+                    const sy = (image.height - side) / 2;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) { resolve(String(reader.result || '')); return; }
+                    ctx.drawImage(image, sx, sy, side, side, 0, 0, size, size);
+                    resolve(canvas.toDataURL('image/jpeg', 0.82));
+                } catch (error) { reject(error); }
+            };
+            image.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+export function ProfileEditor({ wallet, compact }: { wallet: any; compact?: boolean }) {
+    const [name, setName] = useState<string>(wallet.profile ? wallet.profile.name : '');
+    const [avatar, setAvatar] = useState<string>(wallet.profile ? wallet.profile.avatar : '');
+    const [busy, setBusy] = useState(false);
+    const [note, setNote] = useState('');
+    const file = useRef<HTMLInputElement>(null);
+    const dirty = name.trim() !== (wallet.profile ? wallet.profile.name : '') || avatar !== (wallet.profile ? wallet.profile.avatar : '');
+    const save = () => {
+        wallet.setProfile({ name: name.trim() || 'Abu Ammar', avatar });
+        setNote('اتحفظ الاسم والصورة.');
+    };
+    return <div className="w-profile">
+        <div className="w-profile-top">
+            <button type="button" className="w-avatar w-avatar-lg" onClick={() => file.current && file.current.click()} aria-label="اختار صورة">
+                {avatar ? <img src={avatar} alt="" /> : <span>{((name.trim() || 'A').slice(0, 1)).toUpperCase()}</span>}
+            </button>
+            <div className="w-profile-actions">
+                <Btn variant="ghost" onClick={() => file.current && file.current.click()}>اختار صورة</Btn>
+                {avatar ? <Btn variant="ghost" onClick={() => { setAvatar(''); setNote('الصورة اتشالت — احفظ عشان تتثبت.'); }}>شيل الصورة</Btn> : null}
+            </div>
+            <input ref={file} type="file" accept="image/*" style={{ display: 'none' }} onChange={async (event) => {
+                const picked = event.target.files && event.target.files[0];
+                if (!picked) return;
+                setBusy(true);
+                setNote('');
+                try {
+                    const data = await resizeAvatar(picked);
+                    setAvatar(data);
+                    setNote('الصورة اتصغّرت لـ٢٥٦×٢٥٦ — احفظ عشان تتثبت.');
+                } catch (error) {
+                    setNote('مش عرفت أقرا الصورة دي، جرّب صورة تانية.');
+                } finally {
+                    setBusy(false);
+                    if (event.target) event.target.value = '';
+                }
+            }} />
+        </div>
+        <Field label="الاسم" value={name} onChange={setName} placeholder="اسمك" />
+        <div className="w-profile-save">
+            <Btn onClick={save} className={dirty ? '' : 'is-idle'}>{busy ? 'لحظة…' : 'حفظ'}</Btn>
+            {note ? <span className="w-help">{note}</span> : null}
+        </div>
+    </div>;
+}

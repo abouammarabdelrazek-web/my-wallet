@@ -10,7 +10,7 @@ import {
 import {
     AccountChips, Amount, Bar, Btn, Card, CatPicker, Chips, ColorPicker, DateField, Donut, Ring, Empty, Field, Icon,
     IconPicker, LineChart, ScreenHead, SectionHead, TxList, accountColor, accountIcon, accountName,
-    catStyle, cleanAmount, money, setAmountsHidden, suggestFor, useToast, Toast, dayLabel,
+    catStyle, cleanAmount, money, setAmountsHidden, suggestFor, useToast, Toast, dayLabel, ProfileEditor,
 } from './lib';
 import { Records, Stats, Expenses, Income, Budgets, Goals, Debts, Assets, Lists, PlannedScreen, Warranties, Loyalty, Rates, Backup, Settings, Help, More } from './screens';
 
@@ -107,9 +107,6 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
                     </button>
                 </div>
                 <div className="w-money-value">{hideTotal ? <bdi>••••</bdi> : <Amount value={wallet.total} />}</div>
-                <div className="w-money-foot">
-                    <span>{monthTx.length} حركة الشهر ده</span>
-                </div>
             </div>
         </div>
 
@@ -568,18 +565,34 @@ const MENU = [
     { to: '/help', label: 'مساعدة', icon: 'help' },
 ];
 
-function Drawer({ open, onClose, path, hidden, onToggleHidden }: { open: boolean; onClose: () => void; path: string; hidden: boolean; onToggleHidden: () => void }) {
+function ProfileSheet({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) {
+    return createPortal(<div className="w-sheet-layer" dir="rtl" lang="ar">
+        <button type="button" className="w-scrim" aria-label="اقفل" onClick={onClose} />
+        <div className="w-sheet">
+            <div className="w-sheet-grab" />
+            <SectionHead title="الملف الشخصي" />
+            <ProfileEditor wallet={wallet} />
+            <Btn variant="ghost" onClick={onClose}>تم</Btn>
+        </div>
+    </div>, document.body);
+}
+
+function Drawer({ open, onClose, path, hidden, onToggleHidden, wallet }: { open: boolean; onClose: () => void; path: string; hidden: boolean; onToggleHidden: () => void; wallet: Wallet }) {
+    const [profileOpen, setProfileOpen] = useState(false);
     if (!open) return null;
+    const profile = wallet.profile || { name: 'Abu Ammar', avatar: '' };
     return createPortal(<div className="w-layer" dir="rtl" lang="ar">
         <button type="button" className="w-scrim" aria-label="اقفل القايمة" onClick={onClose} />
         <aside className="w-drawer" role="dialog" aria-modal="true" aria-label="القايمة">
-            <div className="w-drawer-head">
-                <span className="w-avatar" aria-hidden="true">A</span>
-                <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
-                    <strong style={{ fontSize: 14 }}>Abu Ammar</strong>
-                    <span style={{ fontSize: 11, color: 'var(--muted)' }}>My Wallet</span>
+            <button type="button" className="w-drawer-head" onClick={() => setProfileOpen(true)}>
+                <span className="w-avatar" aria-hidden="true">
+                    {profile.avatar ? <img src={profile.avatar} alt="" /> : (profile.name.trim().slice(0, 1) || 'A').toUpperCase()}
+                </span>
+                <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3, alignItems: 'flex-start' }}>
+                    <strong style={{ fontSize: 14 }}>{profile.name || 'Abu Ammar'}</strong>
+                    <span style={{ fontSize: 11, color: 'var(--muted)' }}>My Wallet · عدّل</span>
                 </div>
-            </div>
+            </button>
             <div className="w-drawer-nav">
                 {MENU.map((item) => <button key={item.to} type="button"
                     className={`w-drawer-item${path === item.to ? ' is-on' : ''}`}
@@ -592,6 +605,7 @@ function Drawer({ open, onClose, path, hidden, onToggleHidden }: { open: boolean
                 </button>
             </div>
         </aside>
+        {profileOpen ? <ProfileSheet wallet={wallet} onClose={() => setProfileOpen(false)} /> : null}
     </div>, document.body);
 }
 
@@ -763,7 +777,7 @@ export function App() {
                 : <Card><div className="w-help">بجيب بياناتك…</div></Card>}
         </div>
         <NavBar path={path} />
-        <Drawer open={menu} onClose={() => setMenu(false)} path={path} hidden={!!hidden} onToggleHidden={() => setHidden(!hidden)} />
+        <Drawer open={menu} onClose={() => setMenu(false)} path={path} hidden={!!hidden} onToggleHidden={() => setHidden(!hidden)} wallet={wallet} />
         {search ? <SearchSheet wallet={wallet} onClose={() => setSearch(false)} /> : null}
         {alertsOpen ? <AlertsSheet alerts={alerts} onClose={() => setAlertsOpen(false)} /> : null}
     </FileCard>;
