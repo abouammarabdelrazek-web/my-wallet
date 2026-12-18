@@ -1,4 +1,4 @@
-const CACHE = 'mahfaza-v4';
+const CACHE = 'mahfaza-v5';
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 
@@ -19,15 +19,14 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     if (isPage) {
-      try {
-        const fresh = await fetch(event.request, { cache: 'no-store' });
-        if (fresh && fresh.ok) cache.put(event.request, fresh.clone());
-        return fresh;
-      } catch (error) {
-        const cached = await cache.match(event.request, { ignoreSearch: true });
-        if (cached) return cached;
-        throw error;
-      }
+      const cached = await cache.match(event.request, { ignoreSearch: true });
+      const update = fetch(event.request, { cache: 'no-store' })
+        .then((fresh) => { if (fresh && fresh.ok) cache.put(event.request, fresh.clone()); return fresh; })
+        .catch(() => null);
+      if (cached) { event.waitUntil(update); return cached; }
+      const fresh = await update;
+      if (fresh) return fresh;
+      throw new Error('offline');
     }
     const cached = await cache.match(event.request, { ignoreSearch: true });
     if (cached) return cached;
