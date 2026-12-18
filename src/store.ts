@@ -278,20 +278,30 @@ export function useWallet() {
     });
 
     const restoreData = (data: { accounts: Account[]; tx: Record<string, Tx[]>; extra?: any }) => {
+        /* أي حاجة بتيجي من بره (سحابة أو نسخة احتياطية) بتتفلتر من البيانات التجريبية
+           (المعرّفات اللي بتبدأ بـ demo-) قبل ما تدخل التطبيق. الحسابات زي ما هي. */
+        const isDemo = (item: any) => !!item && String(item.id == null ? '' : item.id).indexOf('demo-') === 0;
+        const clean = (list: any) => (Array.isArray(list) ? list.filter((item) => !isDemo(item)) : []);
+        const incoming = data && data.tx && typeof data.tx === 'object' ? data.tx : {};
+        const tx: Record<string, Tx[]> = {};
+        Object.keys(incoming).forEach((month) => {
+            const list = clean(incoming[month]);
+            if (list.length) tx[month] = list;
+        });
         setAccounts(data.accounts);
-        setByMonth(data.tx);
-        setIndex(Object.keys(data.tx).sort());
+        setByMonth(tx);
+        setIndex(Object.keys(tx).sort());
         const extra = data.extra;
         if (extra && typeof extra === 'object') {
-            if (Array.isArray(extra.budgets)) setBudgets(extra.budgets);
-            if (Array.isArray(extra.planned)) setPlanned(extra.planned);
-            if (Array.isArray(extra.goals)) setGoals(extra.goals);
-            if (Array.isArray(extra.debts)) setDebts(extra.debts);
-            if (Array.isArray(extra.assets)) setAssets(extra.assets);
-            if (Array.isArray(extra.lists)) setLists(extra.lists);
-            if (Array.isArray(extra.warranties)) setWarranties(extra.warranties);
-            if (Array.isArray(extra.loyalty)) setLoyalty(extra.loyalty);
-            if (Array.isArray(extra.rates)) setRates(extra.rates);
+            if (Array.isArray(extra.budgets)) setBudgets(clean(extra.budgets));
+            if (Array.isArray(extra.planned)) setPlanned(clean(extra.planned));
+            if (Array.isArray(extra.goals)) setGoals(clean(extra.goals));
+            if (Array.isArray(extra.debts)) setDebts(clean(extra.debts));
+            if (Array.isArray(extra.assets)) setAssets(clean(extra.assets));
+            if (Array.isArray(extra.lists)) setLists(clean(extra.lists));
+            if (Array.isArray(extra.warranties)) setWarranties(clean(extra.warranties));
+            if (Array.isArray(extra.loyalty)) setLoyalty(clean(extra.loyalty));
+            if (Array.isArray(extra.rates)) setRates(clean(extra.rates));
             if (extra.icons && typeof extra.icons === 'object') setIcons(extra.icons);
         }
     };
