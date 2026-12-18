@@ -69,9 +69,9 @@ export function Settings({ wallet, sync }: { wallet: W; sync: ReturnType<typeof 
     const label = sync.status === 'synced' ? 'متزامن' : sync.status === 'syncing' ? 'بزامن…' : sync.status === 'pending' ? 'مستني نت' : sync.status === 'conflict' ? 'في نسخة أحدث' : sync.status === 'error' ? 'مشكلة' : 'مش داخل';
 
     const clear = () => {
-        wallet.restoreData({ accounts: DEFAULT_ACCOUNTS, tx: {} });
+        wallet.restoreData({ accounts: wallet.accounts, tx: {} });
         setConfirmClear(false);
-        toast.show('اتمسحت الحركات ورجعت الحسابات لحالتها الأولى.');
+        toast.show('اتمسحت كل الحركات. حساباتك زي ما هي.');
     };
 
     return <>

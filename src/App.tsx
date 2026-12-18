@@ -683,6 +683,12 @@ export function App() {
             try { window.localStorage.setItem('w1.migrateError', 'fingerprint-mismatch'); } catch (e) { /* ignore */ }
             return;
         }
+        if (result.stats.added === 0 && result.stats.customs === 0) {
+            /* مفيش أي حركة محتاجة ترحيل — منلمسش الحركات ولا الفهرس خالص */
+            saveCats(result.cats);
+            markMigrated();
+            return;
+        }
         wallet.restoreData(result.payload);
         saveCats(result.cats);
         markMigrated();

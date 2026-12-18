@@ -141,7 +141,9 @@ export function useSync(ready: boolean, payload: unknown, restore: (data: any) =
                 const local = S.readSync();
                 if (pulled.row) baseRev.current = Number(pulled.row.rev) || 0;
                 if (pulled.row && Number(pulled.row.rev) > local.rev && !local.pending) {
-                    restore(pulled.row.payload);
+                    /* ضم مش استبدال: عمر ما نسخة السحابة تمسح حركة موجودة على الجهاز */
+                    try { localStorage.setItem('w1.autoBackup', JSON.stringify({ at: new Date().toISOString(), why: 'pull', payload: payloadRef.current })); } catch (e) { /* ignore */ }
+                    restore(mergeDoc(payloadRef.current, pulled.row.payload));
                     S.writeSync({ rev: baseRev.current, at: pulled.row.updated_at, pending: false });
                     mark('synced', pulled.row.updated_at);
                     lastPushed.current = '';

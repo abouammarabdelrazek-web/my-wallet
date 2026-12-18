@@ -5,14 +5,9 @@ import { useLocalState } from './ui';
 export type Account = { id: string; name: string; opening: number; color?: string };
 export type Tx = { id: string; d: string; t: 'in' | 'out' | 'tr'; amt: number; a: string; to?: string; c?: string; n?: string };
 
-export const DEFAULT_ACCOUNTS: Account[] = [
-    { id: 'cash', name: 'كاش', opening: 0 },
-    { id: 'card', name: 'كارت', opening: 0 },
-    { id: 'invest', name: 'استثمارات', opening: 0 },
-    { id: 'ads-center', name: 'إعلانات المركز', opening: 0 },
-    { id: 'ads-lala', name: 'إعلانات لالا', opening: 0 },
-    { id: 'fawry', name: 'فوري', opening: 0 },
-];
+/** التطبيق بيبدأ نضيف: مفيش حسابات ولا حركات تجريبية. أبو بيضيف حساباته بنفسه. */
+export const DEFAULT_ACCOUNTS: Account[] = [];
+export const BUILTIN_ACCOUNT_IDS = ['cash', 'card', 'invest', 'ads-center', 'ads-lala', 'fawry'];
 
 export type Budget = { id: string; cat: string; limit: number };
 export type Planned = { id: string; title: string; amt: number; a: string; d: string; repeat?: string; done?: boolean };
@@ -143,7 +138,70 @@ export function useWallet() {
 
     const safeAccounts = Array.isArray(accounts) ? accounts : EMPTY_ACCOUNTS;
     const months = Array.isArray(index) ? index : EMPTY_MONTHS;
+
+    /* إصلاح ذاتي: لو الفهرس (w1.index) ضاع أو اتمسح، بنلاقي شرائح الحركات اللي لسه متخزنة
+       ونرجّعها للفهرس. إضافة بس — مفيش أي حذف أو تعديل لأي حركة. */
+    const healed = useRef(false);
+    useEffect(() => {
+        if (!indexSaved.ready || healed.current) return;
+        healed.current = true;
+        try {
+            const found: string[] = [];
+            const store = window.localStorage;
+            for (let i = 0; i < store.length; i += 1) {
+                const key = store.key(i) || '';
+                if (key.indexOf('w1.tx.') !== 0) continue;
+                const month = key.slice(6);
+                if (!/^\d{4}-\d{2}$/.test(month)) continue;
+                const raw = store.getItem(key) || '[]';
+                try {
+                    const list = JSON.parse(raw);
+                    if (Array.isArray(list) && list.length > 0) found.push(month);
+                } catch (error) { /* ignore */ }
+            }
+            if (!found.length) return;
+            setIndex((prev) => {
+                const list = Array.isArray(prev) ? prev : [];
+                const missing = found.filter((month) => list.indexOf(month) === -1);
+                return missing.length ? list.concat(missing).sort() : list;
+            });
+        } catch (error) { /* ignore */ }
+    }, [indexSaved.ready]);
     const ready = accountsSaved.ready && indexSaved.ready && seededSaved.ready && budgetsSaved.ready && plannedSaved.ready && goalsSaved.ready && debtsSaved.ready && assetsSaved.ready && listsSaved.ready && warrantiesSaved.ready && loyaltySaved.ready && ratesSaved.ready && iconsSaved.ready && months.every((month) => hydrated.indexOf(month) !== -1);
+
+    /* تنظيف مرة واحدة: الحسابات الست اللي كان التطبيق بيضيفها لوحده بتتشال لو فاضية تمامًا
+       (رصيد افتتاحي صفر ومفيش أي حركة عليها). أي حساب فيه فلوس أو حركات بيفضل زي ما هو. */
+    const cleaned = useRef(false);
+    useEffect(() => {
+        if (!accountsSaved.ready || !indexSaved.ready || cleaned.current) return;
+        cleaned.current = true;
+        try {
+            const store = window.localStorage;
+            if (store.getItem('w1.cleanStart') === '1') return;
+            const used: Record<string, boolean> = {};
+            for (let i = 0; i < store.length; i += 1) {
+                const key = store.key(i) || '';
+                if (key.indexOf('w1.tx.') !== 0) continue;
+                try {
+                    const list = JSON.parse(store.getItem(key) || '[]');
+                    if (!Array.isArray(list)) continue;
+                    list.forEach((tx: any) => {
+                        if (!tx) return;
+                        if (tx.a) used[String(tx.a)] = true;
+                        if (tx.to) used[String(tx.to)] = true;
+                    });
+                } catch (error) { /* ignore */ }
+            }
+            const current = Array.isArray(accounts) ? accounts : [];
+            const keep = current.filter((account) => {
+                if (BUILTIN_ACCOUNT_IDS.indexOf(account.id) === -1) return true;
+                if (Number(account.opening)) return true;
+                return !!used[account.id];
+            });
+            if (keep.length !== current.length) setAccounts(keep);
+            store.setItem('w1.cleanStart', '1');
+        } catch (error) { /* ignore */ }
+    }, [accountsSaved.ready, indexSaved.ready]);
 
     const hydrateMonth = (month: string, list: Tx[]) => {
         setByMonth((prev) => (prev[month] ? prev : { ...prev, [month]: list }));
