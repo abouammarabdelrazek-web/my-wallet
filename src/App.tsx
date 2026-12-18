@@ -91,7 +91,7 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
                     <span className="w-money-label">إجمالي المال</span>
                     <button type="button" className="w-eye" onClick={toggleTotal}
                         aria-label={hideTotal ? 'إظهار الإجمالي' : 'إخفاء الإجمالي'} aria-pressed={hideTotal}>
-                        {hideTotal ? <EyeOff size={15} /> : <Eye size={15} />}
+                        {hideTotal ? <EyeOff size={11} /> : <Eye size={11} />}
                     </button>
                 </div>
                 <div className="w-money-value">{hideTotal ? <bdi>••••</bdi> : <Amount value={wallet.total} />}</div>

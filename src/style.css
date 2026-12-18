@@ -130,7 +130,8 @@ h1, h2, h3, p { margin: 0; }
 .w-money-art { display: flex; align-items: flex-end; justify-content: flex-start; gap: 4px; color: var(--gold); }
 .w-money-art .up { color: var(--green); }
 .w-money-foot { font-size: 9.5px; color: #9fb6d4; display: flex; align-items: center; gap: 4px; }
-.w-eye { background: none; border: 0; color: #9fb6d4; padding: 2px; margin: -2px; cursor: pointer; display: grid; place-items: center; flex: 0 0 auto; border-radius: 6px; }
+.w-eye { background: none; border: 0; color: #9fb6d4; padding: 0; margin: 0; cursor: pointer; display: grid; place-items: center; flex: 0 0 auto; border-radius: 4px; width: 15px; height: 15px; }
+.w-eye:active { background: rgba(255, 255, 255, 0.08); }
 .w-eye:active { background: rgba(255,255,255,.08); }
 
 /* ============================================================ quick tiles */
