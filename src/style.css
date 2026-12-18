@@ -111,35 +111,38 @@ h1, h2, h3, p { margin: 0; }
 .w-more-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--green); font-weight: 700; background: none; border: 0; padding: 2px; cursor: pointer; }
 
 /* ============================================================ hero row */
-.w-hero-row { display: flex; flex-direction: column; gap: 10px; }
+.w-hero-row { display: grid; grid-template-columns: 1.62fr 1fr; gap: 8px; align-items: stretch; }
 
 .w-ayah {
     position: relative; overflow: hidden; border-radius: 18px;
     background: #07182b; border: 1px solid rgba(240, 199, 97, 0.42);
     box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), 0 0 22px rgba(245, 184, 61, 0.16);
-    aspect-ratio: 732 / 245;
+    display: flex; align-items: center; justify-content: center;
+    background:
+        radial-gradient(120% 100% at 50% 50%, rgba(16, 48, 76, 0.95) 0%, #07182b 72%, #050f1c 100%);
 }
-.w-ayah-img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.w-ayah-img { width: 100%; height: auto; display: block; object-fit: contain; }
 
 .w-money {
-    position: relative; overflow: hidden; border-radius: 20px; padding: 12px 14px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 0;
+    position: relative; overflow: hidden; border-radius: 18px; padding: 11px 12px;
+    display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 0;
     background:
         radial-gradient(90% 80% at 100% 0%, rgba(34, 224, 122, 0.24) 0%, transparent 60%),
         linear-gradient(160deg, rgba(20, 58, 96, 0.95) 0%, rgba(8, 26, 48, 0.98) 100%);
     border: 1px solid rgba(60, 200, 160, 0.34);
     box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45), 0 0 26px rgba(34, 224, 122, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
-.w-money { position: relative; padding: 14px 16px; }
-.w-money-art { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); opacity: 0.95; }
+.w-money { position: relative; padding: 11px 12px; }
+.w-money-art { position: absolute; inset-inline-start: 10px; top: 10px; opacity: 0.9; }
+.w-money-art svg { width: 18px; height: 18px; }
 .w-money-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.w-money-label { font-size: 11.5px; color: #b7cde8; font-weight: 600; }
-.w-money-value { display: flex; align-items: baseline; gap: 4px; justify-content: flex-end; }
-.w-money-value bdi { font-size: 25px; font-weight: 800; letter-spacing: -0.4px; color: #fff; }
-.w-money-value .w-cur { font-size: 12px; color: #cfe0f5; font-weight: 700; }
+.w-money-label { font-size: 10.5px; color: #b7cde8; font-weight: 600; }
+.w-money-value { display: flex; align-items: baseline; gap: 3px; justify-content: flex-start; }
+.w-money-value bdi { font-size: 21px; font-weight: 800; letter-spacing: -0.5px; color: #fff; }
+.w-money-value .w-cur { font-size: 10px; color: #cfe0f5; font-weight: 700; }
 .w-money-art { display: flex; align-items: flex-end; justify-content: flex-start; gap: 4px; color: var(--gold); filter: drop-shadow(0 4px 10px rgba(245, 184, 61, 0.35)); }
 .w-money-art .up { color: var(--green); }
-.w-money-foot { font-size: 10.5px; color: #9fb6d4; display: flex; align-items: center; gap: 4px; }
+.w-money-foot { font-size: 9.5px; color: #9fb6d4; display: flex; align-items: center; gap: 4px; }
 .w-eye { background: none; border: 0; color: #9fb6d4; padding: 0; cursor: pointer; display: grid; place-items: center; }
 
 /* ============================================================ quick tiles */
