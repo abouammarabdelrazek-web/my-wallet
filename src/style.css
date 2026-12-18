@@ -104,7 +104,7 @@ h1, h2, h3, p { margin: 0; }
 .w-more-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--green); font-weight: 700; background: none; border: 0; padding: 2px; cursor: pointer; }
 
 /* ============================================================ hero row */
-.w-hero-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; align-items: start; }
+.w-hero-row { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; align-items: start; }
 
 .w-ayah {
     position: relative; overflow: hidden; border-radius: 14px; order: 2;
@@ -122,8 +122,8 @@ h1, h2, h3, p { margin: 0; }
 .w-money { position: relative; padding: 9px 10px; }
 .w-money-art { position: absolute; inset-inline-start: 10px; top: 10px; opacity: 0.9; }
 .w-money-art svg { width: 18px; height: 18px; }
-.w-money-top { display: flex; align-items: center; gap: 5px; min-width: 0; width: 100%; }
-.w-money-top .w-money-label { flex: 1; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-money-top { display: flex; align-items: center; gap: 4px; min-width: 0; width: 100%; }
+.w-money-top .w-money-label { flex: 1; font-size: 8.5px; letter-spacing: -0.1px; white-space: nowrap; overflow: visible; }
 .w-money-label { font-size: 9.5px; color: #b7cde8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w-money-value { display: flex; align-items: baseline; gap: 3px; justify-content: flex-start; min-width: 0; overflow: hidden; }
 .w-money-value bdi { font-size: 15.5px; font-weight: 700; letter-spacing: -0.3px; color: #fff; white-space: nowrap; }
