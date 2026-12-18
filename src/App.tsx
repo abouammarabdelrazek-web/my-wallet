@@ -467,7 +467,7 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
             onChange={(value) => { setKind(value as any); setCategory(''); setError(''); setSaved(''); }}
         />
 
-        <Card style={{ padding: '10px 12px' }}>
+        <Card style={{ padding: '8px 11px' }}>
             <span className="w-field-label">المبلغ بالجنيه</span>
             <div className="w-amount-row">
                 <input className="w-amount-input" dir="ltr" inputMode="decimal" autoComplete="off" placeholder="0"
