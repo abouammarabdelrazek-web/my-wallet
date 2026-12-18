@@ -164,29 +164,29 @@ h1, h2, h3, p { margin: 0; }
 /* ============================================================ accounts */
 .w-acc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
 .w-acc {
-    position: relative; border-radius: 18px; min-height: 104px; padding: 11px 9px 10px; text-align: right;
+    position: relative; border-radius: 14px; min-height: 0; padding: 7px 8px 8px; text-align: right;
     background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 24%, #0a1a2e) 0%, rgba(8, 18, 34, 0.95) 78%);
     border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
-    color: var(--ink); cursor: pointer; font-family: inherit; display: flex; flex-direction: column; gap: 8px;
-    overflow: hidden;
+    color: var(--ink); cursor: pointer; font-family: inherit; display: flex; flex-direction: column; gap: 3px;
+    justify-content: space-between; overflow: hidden;
 }
+.w-acc-head { display: flex; align-items: center; gap: 4px; min-width: 0; width: 100%; }
 .w-acc-badge {
-    width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+    width: 20px; height: 20px; border-radius: 7px; flex: none; display: grid; place-items: center;
     background: color-mix(in srgb, var(--acc) 26%, rgba(4, 12, 24, 0.8));
     border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent);
-    color: var(--acc); align-self: flex-start;
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    color: var(--acc); align-self: center;
 }
-.w-acc-name { font-size: 10px; font-weight: 700; color: #e7f0fc; display: flex; align-items: flex-start; gap: 4px; line-height: 1.25; white-space: normal; overflow: visible; text-overflow: clip; word-break: break-word; min-height: 2.5em; }
-.w-acc-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 8px var(--acc); flex: none; margin-top: 4px; }
-.w-acc-val { font-size: 11.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.w-acc-val bdi { font-size: 11.5px; }
+.w-acc-name { font-size: 9.5px; font-weight: 700; color: #e7f0fc; display: flex; align-items: center; gap: 4px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.w-acc-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--acc); flex: none; }
+.w-acc-val { font-size: 12.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.w-acc-val bdi { font-size: 12.5px; }
 .w-acc-val .w-cur { font-size: 9px; opacity: 0.75; margin-inline-start: 2px; }
 .w-acc-add {
-    border-radius: 18px; border: 1px dashed rgba(34, 224, 122, 0.5); background: rgba(34, 224, 122, 0.07);
+    border-radius: 14px; border: 1px dashed rgba(34, 224, 122, 0.5); background: rgba(34, 224, 122, 0.07);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    color: var(--green); font-size: 11.5px; font-weight: 700; min-height: 104px; cursor: pointer; font-family: inherit;
+    color: var(--green); font-size: 11px; font-weight: 700; min-height: 0; padding: 8px 4px; cursor: pointer; font-family: inherit;
 }
 
 /* ============================================================ transactions */

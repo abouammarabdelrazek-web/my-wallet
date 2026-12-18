@@ -115,8 +115,8 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
                     return <button key={account.id} type="button" className="w-acc"
                         style={{ '--acc': accountColor(account) } as React.CSSProperties}
                         onClick={() => setDetail(account.id)}>
-                        <span className="w-acc-badge" aria-hidden="true"><Icon name={accountIcon(account, wallet.icons)} size={18} /></span>
-                        <span className="w-acc-name"><span className="w-acc-dot" aria-hidden="true" />{account.name}</span>
+                        <span className="w-acc-head"><span className="w-acc-badge" aria-hidden="true"><Icon name={accountIcon(account, wallet.icons)} size={13} /></span>
+                            <span className="w-acc-name"><span className="w-acc-dot" aria-hidden="true" />{account.name}</span></span>
                         <span className="w-acc-val"><Amount value={balance} /></span>
                     </button>;
                 })}
@@ -346,8 +346,8 @@ function Accounts({ wallet }: { wallet: Wallet }) {
 
         <div className="w-acc-grid">
             {wallet.accounts.map((account) => <div key={account.id} className="w-acc" style={{ '--acc': accountColor(account) } as React.CSSProperties}>
-                <span className="w-acc-badge" aria-hidden="true"><Icon name={accountIcon(account, wallet.icons)} size={18} /></span>
-                <span className="w-acc-name"><span className="w-acc-dot" aria-hidden="true" />{account.name}</span>
+                <span className="w-acc-head"><span className="w-acc-badge" aria-hidden="true"><Icon name={accountIcon(account, wallet.icons)} size={13} /></span>
+                    <span className="w-acc-name"><span className="w-acc-dot" aria-hidden="true" />{account.name}</span></span>
                 <span className="w-acc-val"><Amount value={wallet.balances[account.id] || 0} /></span>
                 <div style={{ display: 'flex', gap: 6 }}>
                     <button type="button" className="w-pill is-blue" onClick={() => startEdit(account)}>تعديل</button>
@@ -604,8 +604,8 @@ function SearchSheet({ wallet, onClose }: { wallet: Wallet; onClose: () => void 
                         {accounts.map((account) => <button key={account.id} type="button" className="w-acc"
                             style={{ '--acc': accountColor(account) } as React.CSSProperties}
                             onClick={() => { onClose(); window.location.hash = '/accounts'; }}>
-                            <span className="w-acc-badge" aria-hidden="true"><Icon name={accountIcon(account, wallet.icons)} size={18} /></span>
-                            <span className="w-acc-name">{account.name}</span>
+                            <span className="w-acc-head"><span className="w-acc-badge" aria-hidden="true"><Icon name={accountIcon(account, wallet.icons)} size={13} /></span>
+                                <span className="w-acc-name">{account.name}</span></span>
                             <span className="w-acc-val"><Amount value={wallet.balances[account.id] || 0} /></span>
                         </button>)}
                     </div>
