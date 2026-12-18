@@ -549,6 +549,10 @@ export function CatPicker({ options, value, onChange }: { options: string[]; val
         if (value === name) onChange('');
     };
 
+    const ordered = grouped.reduce<{ name: string; icon: string; color: string; rec?: CatRec }[]>((all, g) => all.concat(g.items.map((item) => ({
+        name: item.name, icon: item.icon, color: item.color, rec: registry.filter((r) => r.name === item.name)[0],
+    }))), []).concat(loose);
+
     const tile = (item: { name: string; icon: string; color: string; rec?: CatRec }) => {
         const custom = (!!item.rec && item.rec.custom === true) || loadCustomCats().indexOf(item.name) >= 0;
         return <span key={item.name + tick} className={'w-cat-wrap' + (custom ? ' is-custom' : '')}>
@@ -588,13 +592,8 @@ export function CatPicker({ options, value, onChange }: { options: string[]; val
             <span className="w-field-label">الحركات القديمة هتفضل مربوطة بنفس الفئة.</span>
         </div> : null}
         <div className="w-cat-grid is-dense">
-            {grouped.map((g) => [
-                <span key={'label-' + g.group} className="w-cat-chip">{g.group}</span>,
-                ...g.items.map((item) => tile({ name: item.name, icon: item.icon, color: item.color, rec: registry.filter((r) => r.name === item.name)[0] })),
-            ])}
-            {loose.map(tile)}
+            {ordered.map(tile)}
         </div>
-        {loose.length > 0 && !needle ? <span className="w-cat-group-label">فئات مخصصة</span> : null}
         {visible.length === 0 ? <span className="w-field-label">مفيش فئة بالاسم ده — اكتبها في «اسم الصرف» وهيضاف لوحده.</span> : null}
     </div>;
 }
