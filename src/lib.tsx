@@ -573,7 +573,7 @@ export function CatPicker({ options, value, onChange }: { options: string[]; val
                 className={'w-cat-tile' + (value === item.name ? ' is-on' : '')}
                 style={{ '--cat': item.color } as React.CSSProperties}
                 onClick={() => onChange(item.name)}>
-                <span className="w-cat-tile-ico" aria-hidden="true"><Icon name={item.icon} size={19} /></span>
+                <span className="w-cat-tile-ico" aria-hidden="true"><Icon name={item.icon} size={15} /></span>
                 <span>{item.name}</span>
             </button>
             {custom ? <span className="w-cat-tools">
