@@ -48,6 +48,48 @@ function useAlerts(wallet: Wallet) {
     }, [wallet.allTx, wallet.budgets, wallet.goals, wallet.planned]);
 }
 
+/* ------------------------------------------------------------------ ayah */
+function AyahCard() {
+    return <div className="w-ayah" aria-label="آية من سورة الكهف">
+        <svg className="w-ayah-bg" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="ayah-sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#0b2b4a" />
+                    <stop offset="62%" stopColor="#08203a" />
+                    <stop offset="100%" stopColor="#04101e" />
+                </linearGradient>
+                <linearGradient id="ayah-dome" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#123a5e" />
+                    <stop offset="100%" stopColor="#07182b" />
+                </linearGradient>
+                <radialGradient id="ayah-glow" cx="50%" cy="80%" r="60%">
+                    <stop offset="0%" stopColor="#f0c761" stopOpacity="0.16" />
+                    <stop offset="100%" stopColor="#f0c761" stopOpacity="0" />
+                </radialGradient>
+            </defs>
+            <rect width="240" height="150" fill="url(#ayah-sky)" />
+            <rect width="240" height="150" fill="url(#ayah-glow)" />
+            <g fill="#ffffff" opacity="0.5">
+                <circle cx="26" cy="22" r="0.9" /><circle cx="58" cy="14" r="0.7" /><circle cx="96" cy="26" r="0.8" />
+                <circle cx="150" cy="18" r="0.7" /><circle cx="196" cy="30" r="0.9" /><circle cx="214" cy="12" r="0.6" />
+            </g>
+            <g opacity="0.55">
+                <path d="M206 20a11 11 0 1 0 0 20 13 13 0 1 1 0-20z" fill="#f0c761" opacity="0.55" />
+            </g>
+            <g fill="url(#ayah-dome)">
+                <path d="M0 150v-26h12v-16c0-9 7-16 16-16s16 7 16 16v16h10v-34h5v34h9v-20c0-11 8-20 19-20s19 9 19 20v20h12v-40h4v40h8v-16c0-8 6-14 14-14s14 6 14 14v16h12v-28h4v28h10v-14c0-8 6-14 14-14s14 6 14 14v14h12v-22h4v22h12v26z" />
+                <path d="M0 150v-14h6v-30l4-6 4 6v30h7v-18h5v18h8v-26l3-5 3 5v26h9v-12h5v12h8v-20l4-6 4 6v20h9v-10h5v10h8v-24l3-5 3 5v24h9v-14h5v14h8v-18l4-6 4 6v18h9v-8h5v8h8v-16l3-5 3 5v16h9v-12h5v12h8v-10h5v10h9v14z" opacity="0.85" />
+            </g>
+        </svg>
+        <div className="w-ayah-frame" aria-hidden="true" />
+        <div className="w-ayah-inner">
+            <span className="w-ayah-bism">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</span>
+            <span className="w-ayah-text">﴿وَلَولا إِذ دَخَلتَ جَنَّتَكَ قُلتَ ما شاءَ اللَّهُ لا قُوَّةَ إِلّا بِاللَّهِ ﴾ <span className="w-ayah-ref">[الكهف: ٣٩]</span></span>
+            <span className="w-ayah-sadaq">صَدَقَ اللَّهُ الْعَظِيم</span>
+        </div>
+    </div>;
+}
+
 /* ------------------------------------------------------------------ home */
 function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch: () => void; onAlerts: () => void; alerts: { text: string; tone: string }[] }) {
     const [detail, setDetail] = useState('');
@@ -69,9 +111,7 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
 
     return <>
         <div className="w-hero-row">
-            <div className="w-ayah">
-                <img className="w-ayah-img" src="./ayah-card.webp" width={732} height={245} decoding="async" alt="آية من سورة الكهف" />
-            </div>
+            <AyahCard />
             <div className="w-money">
                 <div className="w-money-top">
                     <span className="w-money-label">إجمالي المال</span>
