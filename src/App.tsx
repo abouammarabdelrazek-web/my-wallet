@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Bell, ChevronLeft, Eye, EyeOff, Menu, MoreVertical, Plus, Search, Wallet, X } from 'lucide-react';
 import { useSync } from './useSync';
-import { syncConfigured } from './sync';
+import { readSession, syncConfigured } from './sync';
 import { FileCard, Link, Route, Routes, useLocalState } from './ui';
 import {
     Account, DEFAULT_ACCOUNTS, MonthSlice, Tx, formatMoney, isDate, monthLabel, newId, shiftMonth, todayISO, yesterdayISO, useWallet,
@@ -611,6 +611,46 @@ function Drawer({ open, onClose, path, hidden, onToggleHidden, wallet }: { open:
     </div>, document.body);
 }
 
+
+/* ------------------------------------------------------------------ welcome */
+function Welcome({ wallet, sync, onDone }: { wallet: Wallet; sync: ReturnType<typeof useSync>; onDone: () => void }) {
+    const [mode, setMode] = useState<'choose' | 'in' | 'up'>('choose');
+    const [mail, setMail] = useState('');
+    const [pass, setPass] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [note, setNote] = useState('');
+    const finish = () => { try { window.localStorage.setItem('w1.welcomeDone', '1'); } catch (error) { /* ignore */ } onDone(); };
+    const run = async (kind: 'in' | 'up') => {
+        if (!mail.trim() || pass.length < 6) { setNote('اكتب إيميل صحيح وباسورد ٦ حروف على الأقل.'); return; }
+        setBusy(true);
+        setNote('');
+        const result = kind === 'in' ? await sync.signIn(mail.trim(), pass) : await sync.signUp(mail.trim(), pass);
+        setBusy(false);
+        if (result && result.ok) { finish(); return; }
+        setNote((result && result.error) || 'مش عرفت أعمل الحساب، جرّب تاني.');
+    };
+    return <div className="w-welcome" dir="rtl" lang="ar">
+        <div className="w-welcome-head">
+            <span className="w-brand-ico" aria-hidden="true"><Wallet size={26} /></span>
+            <h1>My Wallet</h1>
+            <p>محفظتي المالية — كل فلوسك في مكان واحد.</p>
+        </div>
+        {mode === 'choose' ? <div className="w-welcome-actions">
+            <Btn onClick={() => setMode('up')}>أنشئ حساب جديد</Btn>
+            <Btn variant="ghost" onClick={() => setMode('in')}>سجّل دخول</Btn>
+            <Btn variant="ghost" onClick={finish}>استخدم من غير حساب</Btn>
+            <span className="w-help">من غير حساب: بياناتك بتتخزن على موبايلك بس. بحساب: بتتزامن وتفضل لو غيّرت الموبايل.</span>
+        </div> : <div className="w-welcome-form">
+            <SectionHead title={mode === 'up' ? 'حساب جديد' : 'تسجيل الدخول'} />
+            <Field label="الإيميل" value={mail} onChange={setMail} ltr placeholder="name@example.com" />
+            <Field label="الباسورد" value={pass} onChange={setPass} type="password" ltr placeholder="٦ حروف على الأقل" />
+            {note ? <div className="w-help">{note}</div> : null}
+            <Btn onClick={() => run(mode)}>{busy ? 'لحظة…' : mode === 'up' ? 'أنشئ الحساب' : 'دخول'}</Btn>
+            <button type="button" className="w-link-btn" onClick={() => { setMode('choose'); setNote(''); }}>رجوع</button>
+        </div>}
+    </div>;
+}
+
 function SearchSheet({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) {
     const [query, setQuery] = useState('');
     const needle = query.trim().toLowerCase();
@@ -693,6 +733,9 @@ export function App() {
     const sync = useSync(wallet.ready, payload, wallet.restoreData);
     const alerts = useAlerts(wallet);
     const [splash, setSplash] = useState(true);
+    const [welcomeDone, setWelcomeDone] = useState<boolean>(() => {
+        try { return window.localStorage.getItem('w1.welcomeDone') === '1'; } catch (error) { return true; }
+    });
     setAmountsHidden(!!hidden);
 
     useEffect(() => {
@@ -735,11 +778,13 @@ export function App() {
 
     const go = (to: string) => { window.location.hash = to; };
 
+    const firstRun = wallet.ready && !welcomeDone && !readSession() && wallet.accounts.length === 0 && wallet.months.length === 0;
+
     return <FileCard lang="ar" dir="rtl">
         {splash ? <Splash /> : null}
         {wallet.months.map((month) => <MonthSlice key={month} month={month} list={wallet.byMonth[month]} onHydrate={wallet.hydrateMonth} />)}
         <div className="w-app" key={hidden ? 'hidden' : 'shown'}>
-            {path === '/' ? <div className="w-top">
+            {path === '/' && !firstRun ? <div className="w-top">
                 <div className="w-brand">
                     <span className="w-brand-ico" aria-hidden="true"><Wallet size={22} /></span>
                     <span className="w-brand-text"><strong>My Wallet</strong><span>محفظتي المالية</span></span>
@@ -753,7 +798,8 @@ export function App() {
                 </div>
             </div> : null}
 
-            {wallet.ready
+            {firstRun ? <Welcome wallet={wallet} sync={sync} onDone={() => setWelcomeDone(true)} />
+                : wallet.ready
                 ? <Routes>
                     <Route path="/" element={<Home wallet={wallet} onSearch={() => setSearch(true)} onAlerts={() => setAlertsOpen(true)} alerts={alerts} />} />
                     <Route path="/add" element={<AddScreen wallet={wallet} />} />
@@ -778,7 +824,7 @@ export function App() {
                 </Routes>
                 : <Card><div className="w-help">بجيب بياناتك…</div></Card>}
         </div>
-        <NavBar path={path} />
+        {firstRun ? null : <NavBar path={path} />}
         <Drawer open={menu} onClose={() => setMenu(false)} path={path} hidden={!!hidden} onToggleHidden={() => setHidden(!hidden)} wallet={wallet} />
         {search ? <SearchSheet wallet={wallet} onClose={() => setSearch(false)} /> : null}
         {alertsOpen ? <AlertsSheet alerts={alerts} onClose={() => setAlertsOpen(false)} /> : null}

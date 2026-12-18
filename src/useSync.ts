@@ -181,12 +181,12 @@ export function useSync(ready: boolean, payload: unknown, restore: (data: any) =
         setError('');
         try {
             const result = mode === 'in' ? await S.signIn(mail, password) : await S.signUp(mail, password);
-            if (!result.ok) { setError((result as any).error || ''); setBusy(false); return; }
+            if (!result.ok) { setError((result as any).error || ''); setBusy(false); return { ok: false, error: (result as any).error || '' }; }
             if ((result as any).needsConfirm) {
                 setError('بعتلك إيميل تأكيد — افتحه واضغط اللينك وبعدين ادخل.');
                 setBusy(false);
                 mark('out');
-                return;
+                return { ok: false, error: 'بعتلك إيميل تأكيد — افتحه واضغط اللينك وبعدين ادخل.' };
             }
             setEmail(mail);
             armed.current = true;
@@ -216,9 +216,11 @@ export function useSync(ready: boolean, payload: unknown, restore: (data: any) =
         } catch (failure) {
             setError('النت واقف دلوقتي — جرّب تاني بعد شوية.');
             mark('pending');
+            return { ok: false, error: 'النت واقف دلوقتي — جرّب تاني بعد شوية.' };
         } finally {
             setBusy(false);
         }
+        return { ok: true };
     };
 
     const leave = async () => {
