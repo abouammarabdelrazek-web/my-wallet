@@ -566,12 +566,17 @@ const MENU = [
 ];
 
 function ProfileSheet({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) {
+    const session = readSession();
     return createPortal(<div className="w-sheet-layer" dir="rtl" lang="ar">
         <button type="button" className="w-scrim" aria-label="اقفل" onClick={onClose} />
         <div className="w-sheet">
             <div className="w-sheet-grab" />
             <SectionHead title="الملف الشخصي" />
             <ProfileEditor wallet={wallet} />
+            {session ? null : <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 4, borderTop: '1px solid var(--line-soft)' }}>
+                <span className="w-help">مش مسجل دخول — بياناتك على الموبايل بس.</span>
+                <Btn variant="ghost" onClick={() => { onClose(); window.location.hash = '/settings'; }}>تسجيل الدخول للمزامنة</Btn>
+            </div>}
             <Btn variant="ghost" onClick={onClose}>تم</Btn>
         </div>
     </div>, document.body);
@@ -582,7 +587,8 @@ function Drawer({ open, onClose, path, hidden, onToggleHidden, wallet }: { open:
     const [photoBroken, setPhotoBroken] = useState(false);
     if (!open) return null;
     const profile = wallet.profile || { name: '', avatar: '' };
-    const shownName = (profile.name || '').trim() || 'حسابي';
+    const session = readSession();
+    const shownName = (profile.name || '').trim() || (session && session.email ? session.email.split('@')[0] : 'بدون حساب');
     const photo = !photoBroken && profile.avatar ? profile.avatar : '';
     return createPortal(<div className="w-layer" dir="rtl" lang="ar">
         <button type="button" className="w-scrim" aria-label="اقفل القايمة" onClick={onClose} />
