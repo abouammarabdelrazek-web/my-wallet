@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Filter, Plus, Search, TrendingDown, TrendingUp } from 'lucide-react';
 import { useSync } from './useSync';
@@ -7,10 +7,10 @@ import { DEFAULT_ACCOUNTS, Tx, formatMoney, monthLabel, newId, shiftMonth, today
 import {
     AccountChips, Amount, Bar, Btn, Card, Chips, DateField, Donut, Empty, Field, Icon, LineChart,
     ScreenHead, SectionHead, TxList, accountColor, accountIcon, accountName, catStyle, cleanAmount,
-    dayLabel, formatDateAr, money, useToast, Toast,
+    dayLabel, formatDateAr, money, useToast, Toast, EXPENSE_CAT_NAMES,
 } from './lib';
 
-const EXPENSE_CATS = ['أكل وشرب', 'مواصلات', 'بيت', 'شغل', 'صحة', 'ترفيه', 'ملابس', 'تانية'];
+const EXPENSE_CATS = EXPENSE_CAT_NAMES;
 const INCOME_CATS = ['راتب', 'إعلانات', 'شغل حر', 'استثمار', 'هدية', 'تانية'];
 
 type W = any;
@@ -44,6 +44,7 @@ export function Records({ wallet }: { wallet: W }) {
     const [to, setTo] = useState('');
     const [advanced, setAdvanced] = useState(false);
     const [sel, setSel] = useState('');
+    const [limit, setLimit] = useState(60);
 
     const categories = Array.from(new Set(wallet.allTx.filter((tx: Tx) => tx.t === 'out' && tx.c).map((tx: Tx) => String(tx.c))));
     const needle = query.trim().toLowerCase();
@@ -62,13 +63,16 @@ export function Records({ wallet }: { wallet: W }) {
         return true;
     });
 
+    useEffect(() => { setLimit(60); }, [month, kind, account, category, from, to, query]);
+
     const income = sumOf(list, 'in');
     const expense = sumOf(list, 'out');
     const transfer = sumOf(list, 'tr');
     const selTx: Tx | null = sel ? (list.filter((tx: Tx) => tx.id === sel)[0] || null) : null;
 
+    const shown = list.slice(0, limit);
     const days: { day: string; items: Tx[] }[] = [];
-    list.forEach((tx: Tx) => {
+    shown.forEach((tx: Tx) => {
         const last = days[days.length - 1];
         if (last && last.day === tx.d) last.items.push(tx);
         else days.push({ day: tx.d, items: [tx] });
@@ -155,6 +159,10 @@ export function Records({ wallet }: { wallet: W }) {
                     <TxList wallet={wallet} txs={group.items} onOpen={setSel} />
                 </div>)}
         </Card>
+
+        {list.length > shown.length ? <Btn variant="ghost" onClick={() => setLimit((value) => value + 60)}>
+            عرض المزيد (فاضل {list.length - shown.length})
+        </Btn> : null}
 
         <Btn onClick={() => back('/add')}><Plus size={19} /> إضافة حركة جديدة</Btn>
 

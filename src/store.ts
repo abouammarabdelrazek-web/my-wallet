@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { readSession } from './sync';
 import { useLocalState } from './ui';
 
@@ -150,23 +150,30 @@ export function useWallet() {
         setHydrated((prev) => (prev.indexOf(month) === -1 ? prev.concat(month) : prev));
     };
 
-    const allTx: Tx[] = [];
-    Object.keys(byMonth).forEach((month) => byMonth[month].forEach((tx) => allTx.push(tx)));
-    allTx.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+    /* الحسابات المالية بتتحسب مرة واحدة وتتخزن، مش في كل رسمة للشاشة */
+    const allTx = useMemo<Tx[]>(() => {
+        const list: Tx[] = [];
+        Object.keys(byMonth).forEach((month) => byMonth[month].forEach((tx) => list.push(tx)));
+        list.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+        return list;
+    }, [byMonth]);
 
-    const balances: Record<string, number> = {};
-    safeAccounts.forEach((account) => { balances[account.id] = Number(account.opening) || 0; });
-    allTx.forEach((tx) => {
-        const amount = Number(tx.amt) || 0;
-        if (tx.t === 'in') balances[tx.a] = (balances[tx.a] || 0) + amount;
-        else if (tx.t === 'out') balances[tx.a] = (balances[tx.a] || 0) - amount;
-        else {
-            balances[tx.a] = (balances[tx.a] || 0) - amount;
-            if (tx.to) balances[tx.to] = (balances[tx.to] || 0) + amount;
-        }
-    });
+    const balances = useMemo<Record<string, number>>(() => {
+        const map: Record<string, number> = {};
+        safeAccounts.forEach((account) => { map[account.id] = Number(account.opening) || 0; });
+        allTx.forEach((tx) => {
+            const amount = Number(tx.amt) || 0;
+            if (tx.t === 'in') map[tx.a] = (map[tx.a] || 0) + amount;
+            else if (tx.t === 'out') map[tx.a] = (map[tx.a] || 0) - amount;
+            else {
+                map[tx.a] = (map[tx.a] || 0) - amount;
+                if (tx.to) map[tx.to] = (map[tx.to] || 0) + amount;
+            }
+        });
+        return map;
+    }, [allTx, safeAccounts]);
 
-    const total = safeAccounts.reduce((sum, account) => sum + (balances[account.id] || 0), 0);
+    const total = useMemo(() => safeAccounts.reduce((sum, account) => sum + (balances[account.id] || 0), 0), [safeAccounts, balances]);
 
     const addTx = (tx: Tx) => {
         const month = monthOf(tx.d);

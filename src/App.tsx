@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Bell, ChevronLeft, Eye, EyeOff, Menu, MoreVertical, Plus, Search, Wallet, X } from 'lucide-react';
 import { useSync } from './useSync';
@@ -410,6 +410,7 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
     const [showDate, setShowDate] = useState(false);
     const [error, setError] = useState('');
     const [saved, setSaved] = useState('');
+    const saving = useRef(false);
 
     useEffect(() => { if (!account && first) setAccount(first); }, [first]);
     useEffect(() => { if (!target && second) setTarget(second); }, [second]);
@@ -419,6 +420,7 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
     const needsCustom = category === 'تانية' || category === 'متنوع' || category === 'أخرى';
 
     const save = () => {
+        if (saving.current) return;
         const value = Number(amount);
         if (!value || value <= 0) { setSaved(''); setError('اكتب المبلغ الأول.'); return; }
         if (!isDate(date)) { setSaved(''); setError('التاريخ مش مظبوط.'); return; }
@@ -432,6 +434,8 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
         if (kind === 'tr') tx.to = target;
         if (kind !== 'tr') tx.c = finalCat;
         if (note.trim()) tx.n = note.trim();
+        saving.current = true;
+        setTimeout(() => { saving.current = false; }, 700);
         wallet.addTx(tx);
         setError('');
         setSaved(`اتسجل ${kind === 'tr' ? 'تحويل' : (finalCat || 'حركة')} بـ ${formatMoney(value)} ${dayLabel(date)}.`);

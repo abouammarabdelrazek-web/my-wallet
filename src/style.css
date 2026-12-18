@@ -501,3 +501,13 @@ bdi, .w-amt, .w-money-value bdi, .w-acc-val bdi, .w-tx-amt, .w-kv dd, .w-bar-val
 svg.lucide { stroke-width: 1.9; }
 .w-amt { display: inline-flex; align-items: baseline; gap: 2px; }
 .w-cur { opacity: 0.8; }
+
+/* ============================================================ category picker */
+.w-cat-search { margin-bottom: 4px; }
+.w-cat-wrap { position: relative; display: block; }
+.w-cat-wrap .w-cat-tile { width: 100%; }
+.w-cat-del {
+    position: absolute; top: -6px; inset-inline-end: -6px; width: 20px; height: 20px; border-radius: 50%;
+    border: 1px solid rgba(255,107,129,0.6); background: #12233a; color: #ff9aa9; font-size: 14px; line-height: 1;
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+}

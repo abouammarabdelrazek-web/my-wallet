@@ -437,47 +437,73 @@ export function AccountChips({ wallet, value, onChange }: { wallet: any; value: 
 }
 
 export function CatPicker({ options, value, onChange }: { options: string[]; value: string; onChange: (value: string) => void }) {
-    const grouped = CAT_GROUPS.map((g) => ({ group: g.group, items: g.items.filter((item) => options.indexOf(item.name) >= 0) }))
+    const [query, setQuery] = useState('');
+    const [tick, setTick] = useState(0);
+    const needle = query.trim();
+    const visible = needle ? options.filter((name) => name.indexOf(needle) >= 0) : options;
+    const customs = loadCustomCats();
+    const grouped = CAT_GROUPS.map((g) => ({ group: g.group, items: g.items.filter((item) => visible.indexOf(item.name) >= 0) }))
         .filter((g) => g.items.length > 0);
-    const loose = options.filter((name) => !CAT_GROUPS.some((g) => g.items.some((item) => item.name === name)))
+    const loose = visible.filter((name) => !CAT_GROUPS.some((g) => g.items.some((item) => item.name === name)))
         .map((name) => ({ name, icon: catStyle(name).icon, color: catStyle(name).color }));
+    const removeCustom = (name: string) => {
+        if (!window.confirm(`تحذف فئة «${name}» من القايمة؟ الحركات القديمة بتفضل زي ما هي.`)) return;
+        try {
+            const next = loadCustomCats().filter((item) => item !== name);
+            window.localStorage.setItem('w1.customCats', JSON.stringify(next));
+            setTick(tick + 1);
+            if (value === name) onChange('');
+        } catch (e) { /* ignore */ }
+    };
+    const tile = (item: { name: string; icon: string; color: string }) => {
+        const custom = customs.indexOf(item.name) >= 0;
+        return <span key={item.name} className={`w-cat-wrap${custom ? ' is-custom' : ''}`}>
+            <button type="button"
+                className={`w-cat-tile${value === item.name ? ' is-on' : ''}`}
+                style={{ '--cat': item.color } as React.CSSProperties}
+                onClick={() => onChange(item.name)}>
+                <span className="w-cat-tile-ico" aria-hidden="true"><Icon name={item.icon} size={19} /></span>
+                <span>{item.name}</span>
+            </button>
+            {custom ? <button type="button" className="w-cat-del" aria-label={`حذف ${item.name}`} onClick={() => removeCustom(item.name)}>×</button> : null}
+        </span>;
+    };
     return <div className="w-cat-groups">
+        <input className="w-input w-cat-search" type="search" placeholder="دوّر على فئة… (مثال: بنزين)" value={query} onChange={(event) => setQuery(event.target.value)} />
         {grouped.map((g) => <div key={g.group} className="w-cat-block">
             <span className="w-cat-group-label">{g.group}</span>
-            <div className="w-cat-grid">
-                {g.items.map((item) => <button key={item.name} type="button"
-                    className={`w-cat-tile${value === item.name ? ' is-on' : ''}`}
-                    style={{ '--cat': item.color } as React.CSSProperties}
-                    onClick={() => onChange(item.name)}>
-                    <span className="w-cat-tile-ico" aria-hidden="true"><Icon name={item.icon} size={19} /></span>
-                    <span>{item.name}</span>
-                </button>)}
-            </div>
+            <div className="w-cat-grid">{g.items.map(tile)}</div>
         </div>)}
         {loose.length > 0 ? <div className="w-cat-block">
-            <span className="w-cat-group-label">فئات تانية</span>
-            <div className="w-cat-grid">
-                {loose.map((item) => <button key={item.name} type="button"
-                    className={`w-cat-tile${value === item.name ? ' is-on' : ''}`}
-                    style={{ '--cat': item.color } as React.CSSProperties}
-                    onClick={() => onChange(item.name)}>
-                    <span className="w-cat-tile-ico" aria-hidden="true"><Icon name={item.icon} size={19} /></span>
-                    <span>{item.name}</span>
-                </button>)}
-            </div>
+            <span className="w-cat-group-label">{needle ? 'نتايج' : 'فئات مخصصة'}</span>
+            <div className="w-cat-grid">{loose.map(tile)}</div>
         </div> : null}
+        {visible.length === 0 ? <span className="w-field-label">مفيش فئة بالاسم ده — اكتبها في «اسم الصرف» وهيضاف لوحده.</span> : null}
     </div>;
 }
 
+const ICON_WORDS: Record<string, string> = {
+    cash: 'كاش فلوس نقدي', card: 'كارت بطاقة', bank: 'بنك حساب', phone: 'موبايل تليفون', signal: 'شبكة خط',
+    dish: 'دش انترنت', globe: 'نت موقع', bolt: 'انستاباي كهربا', store: 'متجر محل', chart: 'استثمار رسم',
+    megaphone: 'اعلانات تسويق', coin: 'عملات ذهب', cart: 'سوبر ماركت مشتريات', car: 'عربية مواصلات',
+    home: 'بيت منزل', plane: 'سفر طيران', gift: 'هدية', briefcase: 'شغل عمل', wallet: 'محفظة', piggy: 'توفير',
+    shield: 'تأمين حماية', gem: 'استثمار كريم', target: 'هدف', handshake: 'اتفاق قرض',
+};
+
 export function IconPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+    const [query, setQuery] = useState('');
+    const needle = query.trim();
+    const list = needle ? ICON_CHOICES.filter((key) => (ICON_WORDS[key] || key).indexOf(needle) >= 0) : ICON_CHOICES;
     return <div className="w-field">
         <span className="w-field-label">أيقونة الحساب</span>
+        <input className="w-input" type="search" placeholder="دوّر على أيقونة… (مثال: بنك)" value={query} onChange={(event) => setQuery(event.target.value)} />
         <div className="w-icon-grid">
-            {ICON_CHOICES.map((item) => <button key={item} type="button"
+            {list.map((item) => <button key={item} type="button"
                 className={`w-icon-cell${value === item ? ' is-on' : ''}`}
                 aria-label="أيقونة" aria-pressed={value === item}
                 onClick={() => onChange(item)}><Icon name={item} size={19} /></button>)}
         </div>
+        {list.length === 0 ? <span className="w-field-label">مفيش أيقونة بالاسم ده.</span> : null}
     </div>;
 }
 
