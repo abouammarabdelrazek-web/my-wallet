@@ -15,7 +15,7 @@ import {
 import { Records, Stats, Expenses, Income, Budgets, Goals, Debts, Assets, Lists, PlannedScreen, Warranties, Loyalty, Rates, Backup, Settings, Help, More } from './screens';
 
 type Wallet = ReturnType<typeof useWallet>;
-import { EXPENSE_CAT_NAMES as EXPENSE_CATS, suggestCat, loadCustomCats, saveCustomCat } from './lib';
+import { EXPENSE_CAT_NAMES as EXPENSE_CATS, suggestCat, loadCustomCats, saveCustomCat, ensureCat } from './lib';
 import { CATS_VERSION, MIGRATE_BACKUP_KEY, fingerprint, markMigrated, migrateCats, migratedVersion, saveCats } from './cats';
 const INCOME_CATS = ['راتب', 'إعلانات', 'شغل حر', 'استثمار', 'هدية', 'تانية'];
 
@@ -430,9 +430,11 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
         if (kind !== 'tr' && needsCustom && !customCat.trim()) { setSaved(''); setError('اكتب اسم الصرف بالظبط.'); return; }
         const finalCat = needsCustom && customCat.trim() ? customCat.trim() : category;
         if (needsCustom && customCat.trim()) saveCustomCat(customCat.trim());
+        const catRec = ensureCat(finalCat);
         const tx: Tx = { id: newId('tx'), d: date, t: kind, amt: value, a: account };
         if (kind === 'tr') tx.to = target;
         if (kind !== 'tr') tx.c = finalCat;
+        if (kind !== 'tr' && catRec) tx.cid = catRec.id;
         if (note.trim()) tx.n = note.trim();
         saving.current = true;
         setTimeout(() => { saving.current = false; }, 700);

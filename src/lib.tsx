@@ -359,9 +359,84 @@ export function suggestCat(text: string) {
     return '';
 }
 
+
+/* --------------------------------------------------- category registry (w1.cats) */
+export type CatRec = { id: string; name: string; group?: string; custom?: boolean; icon?: string; color?: string };
+
+export function readRegistry(): CatRec[] {
+    try {
+        const raw = window.localStorage.getItem('w1.cats');
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.filter((item: any) => item && item.id && item.name) : [];
+    } catch (e) { return []; }
+}
+
+export function writeRegistry(list: CatRec[]) {
+    try { window.localStorage.setItem('w1.cats', JSON.stringify(list)); } catch (e) { /* ignore */ }
+}
+
+export function findCatById(id?: string): CatRec | null {
+    if (!id) return null;
+    return readRegistry().filter((item) => item.id === id)[0] || null;
+}
+
+export function findCatByName(name: string): CatRec | null {
+    if (!name) return null;
+    return readRegistry().filter((item) => item.name === name)[0] || null;
+}
+
+export function ensureCat(name: string, icon?: string, color?: string): CatRec | null {
+    const clean = (name || '').trim();
+    if (!clean) return null;
+    const list = readRegistry();
+    const found = list.filter((item) => item.name === clean)[0];
+    if (found) return found;
+    let n = 1;
+    const used = new Set(list.map((item) => item.id));
+    while (used.has('u-' + n)) n += 1;
+    const created: CatRec = { id: 'u-' + n, name: clean, group: 'مخصصة', custom: true, icon: icon || 'sparkles', color: color || PALETTE[n % PALETTE.length] };
+    writeRegistry(list.concat([created]));
+    const legacy = loadCustomCats();
+    if (legacy.indexOf(clean) < 0) {
+        try { window.localStorage.setItem('w1.customCats', JSON.stringify(legacy.concat([clean]))); } catch (e) { /* ignore */ }
+    }
+    return created;
+}
+
+export function updateCat(id: string, patch: Partial<CatRec>) {
+    const target = readRegistry().filter((item) => item.id === id)[0];
+    const list = readRegistry().map((item) => (item.id === id ? { ...item, ...patch } : item));
+    writeRegistry(list);
+    if (target && patch.name) {
+        try {
+            const legacy = loadCustomCats().map((name) => (name === target.name ? String(patch.name) : name));
+            window.localStorage.setItem('w1.customCats', JSON.stringify(legacy));
+        } catch (e) { /* ignore */ }
+    }
+}
+
+export function removeCat(id: string) {
+    const target = findCatById(id);
+    writeRegistry(readRegistry().filter((item) => item.id !== id));
+    if (target) {
+        try { window.localStorage.setItem('w1.customCats', JSON.stringify(loadCustomCats().filter((name) => name !== target.name))); } catch (e) { /* ignore */ }
+    }
+}
+
+/** اسم الفئة الحالي — بيرجع الاسم الجديد لو الفئة اتعدلت، معتمد على رقم الفئة */
+export function catName(tx: any): string {
+    if (!tx || typeof tx !== 'object') return '';
+    const rec = findCatById(tx.cid);
+    if (rec) return rec.name;
+    return String(tx.c || '');
+}
+
 export function catStyle(name?: string) {
     const key = name || 'تانية';
-    return CAT_STYLE[key] || { icon: 'sparkles', color: FALLBACK_COLORS[hashOf(key) % FALLBACK_COLORS.length] };
+    if (CAT_STYLE[key]) return CAT_STYLE[key];
+    const rec = findCatByName(key);
+    if (rec && (rec.icon || rec.color)) return { icon: rec.icon || 'sparkles', color: rec.color || FALLBACK_COLORS[hashOf(key) % FALLBACK_COLORS.length] };
+    return { icon: 'sparkles', color: FALLBACK_COLORS[hashOf(key) % FALLBACK_COLORS.length] };
 }
 
 /* ------------------------------------------------------------------ atoms */
@@ -439,40 +514,82 @@ export function AccountChips({ wallet, value, onChange }: { wallet: any; value: 
 export function CatPicker({ options, value, onChange }: { options: string[]; value: string; onChange: (value: string) => void }) {
     const [query, setQuery] = useState('');
     const [tick, setTick] = useState(0);
+    const [editing, setEditing] = useState<CatRec | null>(null);
+    const [draft, setDraft] = useState({ name: '', icon: 'sparkles', color: '#22d3ee' });
     const needle = query.trim();
+    const registry = readRegistry();
     const visible = needle ? options.filter((name) => name.indexOf(needle) >= 0) : options;
-    const customs = loadCustomCats();
     const grouped = CAT_GROUPS.map((g) => ({ group: g.group, items: g.items.filter((item) => visible.indexOf(item.name) >= 0) }))
         .filter((g) => g.items.length > 0);
     const loose = visible.filter((name) => !CAT_GROUPS.some((g) => g.items.some((item) => item.name === name)))
-        .map((name) => ({ name, icon: catStyle(name).icon, color: catStyle(name).color }));
-    const removeCustom = (name: string) => {
-        if (!window.confirm(`تحذف فئة «${name}» من القايمة؟ الحركات القديمة بتفضل زي ما هي.`)) return;
-        try {
-            const next = loadCustomCats().filter((item) => item !== name);
-            window.localStorage.setItem('w1.customCats', JSON.stringify(next));
-            setTick(tick + 1);
-            if (value === name) onChange('');
-        } catch (e) { /* ignore */ }
+        .map((name) => {
+            const rec = registry.filter((item) => item.name === name)[0];
+            const look = catStyle(name);
+            return { name, icon: look.icon, color: look.color, rec };
+        });
+
+    const startEdit = (name: string) => {
+        const rec = findCatByName(name);
+        const look = catStyle(name);
+        setEditing(rec || { id: '', name, group: 'مخصصة', custom: true });
+        setDraft({ name, icon: (rec && rec.icon) || look.icon, color: (rec && rec.color) || look.color });
     };
-    const tile = (item: { name: string; icon: string; color: string }) => {
-        const custom = customs.indexOf(item.name) >= 0;
-        return <span key={item.name} className={`w-cat-wrap${custom ? ' is-custom' : ''}`}>
+    const saveEdit = () => {
+        if (!draft.name.trim()) return;
+        if (editing && editing.id) updateCat(editing.id, { name: draft.name.trim(), icon: draft.icon, color: draft.color });
+        else ensureCat(draft.name.trim(), draft.icon, draft.color);
+        setEditing(null);
+        setTick(tick + 1);
+    };
+    const removeCustom = (name: string) => {
+        if (!window.confirm('تحذف فئة «' + name + '» من القايمة؟ الحركات القديمة بتفضل زي ما هي.')) return;
+        const rec = findCatByName(name);
+        if (rec) removeCat(rec.id);
+        setTick(tick + 1);
+        if (value === name) onChange('');
+    };
+
+    const tile = (item: { name: string; icon: string; color: string; rec?: CatRec }) => {
+        const custom = !!item.rec || loadCustomCats().indexOf(item.name) >= 0;
+        return <span key={item.name + tick} className={'w-cat-wrap' + (custom ? ' is-custom' : '')}>
             <button type="button"
-                className={`w-cat-tile${value === item.name ? ' is-on' : ''}`}
+                className={'w-cat-tile' + (value === item.name ? ' is-on' : '')}
                 style={{ '--cat': item.color } as React.CSSProperties}
                 onClick={() => onChange(item.name)}>
                 <span className="w-cat-tile-ico" aria-hidden="true"><Icon name={item.icon} size={19} /></span>
                 <span>{item.name}</span>
             </button>
-            {custom ? <button type="button" className="w-cat-del" aria-label={`حذف ${item.name}`} onClick={() => removeCustom(item.name)}>×</button> : null}
+            {custom ? <span className="w-cat-tools">
+                <button type="button" className="w-cat-mini" aria-label={'تعديل ' + item.name} onClick={() => startEdit(item.name)}>&#9998;</button>
+                <button type="button" className="w-cat-mini is-del" aria-label={'حذف ' + item.name} onClick={() => removeCustom(item.name)}>&times;</button>
+            </span> : null}
         </span>;
     };
+
     return <div className="w-cat-groups">
         <input className="w-input w-cat-search" type="search" placeholder="دوّر على فئة… (مثال: بنزين)" value={query} onChange={(event) => setQuery(event.target.value)} />
+        {editing ? <div className="w-cat-editor">
+            <span className="w-field-label">تعديل فئة «{editing.name}»</span>
+            <input className="w-input" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="اسم الفئة" />
+            <div className="w-icon-grid">
+                {ICON_CHOICES.map((key) => <button key={key} type="button"
+                    className={'w-icon-cell' + (draft.icon === key ? ' is-on' : '')} aria-label="أيقونة"
+                    onClick={() => setDraft({ ...draft, icon: key })}><Icon name={key} size={17} /></button>)}
+            </div>
+            <div className="w-swatches">
+                {PALETTE.map((color) => <button key={color} type="button" className="w-swatch" aria-label={'لون ' + color}
+                    aria-pressed={draft.color === color} style={{ background: color }}
+                    onClick={() => setDraft({ ...draft, color })} />)}
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+                <Btn onClick={saveEdit}>احفظ التعديل</Btn>
+                <Btn variant="ghost" onClick={() => setEditing(null)}>إلغاء</Btn>
+            </div>
+            <span className="w-field-label">الحركات القديمة هتفضل مربوطة بنفس الفئة.</span>
+        </div> : null}
         {grouped.map((g) => <div key={g.group} className="w-cat-block">
             <span className="w-cat-group-label">{g.group}</span>
-            <div className="w-cat-grid">{g.items.map(tile)}</div>
+            <div className="w-cat-grid">{g.items.map((item) => tile({ name: item.name, icon: item.icon, color: item.color, rec: registry.filter((r) => r.name === item.name)[0] }))}</div>
         </div>)}
         {loose.length > 0 ? <div className="w-cat-block">
             <span className="w-cat-group-label">{needle ? 'نتايج' : 'فئات مخصصة'}</span>
@@ -520,11 +637,11 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (val
 
 /* ------------------------------------------------------------------ tx rows */
 export function TxRow({ wallet, tx, onOpen }: { wallet: any; tx: any; onOpen?: () => void }) {
-    const title = tx.t === 'tr' ? 'تحويل' : (tx.c || (tx.t === 'in' ? 'دخل' : 'مصروف'));
+    const title = tx.t === 'tr' ? 'تحويل' : (catName(tx) || (tx.t === 'in' ? 'دخل' : 'مصروف'));
     const detail = tx.t === 'tr'
         ? `${accountName(wallet, tx.a)} ← ${accountName(wallet, tx.to)}`
         : accountName(wallet, tx.a);
-    const look = tx.t === 'tr' ? { icon: 'exchange', color: '#a78bfa' } : catStyle(tx.c);
+    const look = tx.t === 'tr' ? { icon: 'exchange', color: '#a78bfa' } : catStyle(catName(tx));
     const tone = tx.t === 'in' ? 'is-in' : tx.t === 'tr' ? 'is-tr' : 'is-out';
     return <div className="w-tx" role={onOpen ? 'button' : undefined} tabIndex={onOpen ? 0 : undefined}
         onClick={onOpen} onKeyDown={onOpen ? (event) => { if (event.key === 'Enter') onOpen(); } : undefined}>

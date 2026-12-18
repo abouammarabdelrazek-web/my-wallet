@@ -7,7 +7,7 @@ import { DEFAULT_ACCOUNTS, Tx, formatMoney, monthLabel, newId, shiftMonth, today
 import {
     AccountChips, Amount, Bar, Btn, Card, Chips, DateField, Donut, Empty, Field, Icon, LineChart,
     ScreenHead, SectionHead, TxList, accountColor, accountIcon, accountName, catStyle, cleanAmount,
-    dayLabel, formatDateAr, money, useToast, Toast, EXPENSE_CAT_NAMES,
+    dayLabel, formatDateAr, money, useToast, Toast, EXPENSE_CAT_NAMES, catName,
 } from './lib';
 
 const EXPENSE_CATS = EXPENSE_CAT_NAMES;
@@ -46,17 +46,17 @@ export function Records({ wallet }: { wallet: W }) {
     const [sel, setSel] = useState('');
     const [limit, setLimit] = useState(60);
 
-    const categories = Array.from(new Set(wallet.allTx.filter((tx: Tx) => tx.t === 'out' && tx.c).map((tx: Tx) => String(tx.c))));
+    const categories = Array.from(new Set(wallet.allTx.filter((tx: Tx) => tx.t === 'out' && catName(tx)).map((tx: Tx) => catName(tx))));
     const needle = query.trim().toLowerCase();
     const list = wallet.allTx.filter((tx: Tx) => {
         if (month && tx.d.slice(0, 7) !== month) return false;
         if (kind !== 'all' && tx.t !== kind) return false;
         if (account !== 'all' && tx.a !== account && tx.to !== account) return false;
-        if (category !== 'all' && (tx.c || 'تانية') !== category) return false;
+        if (category !== 'all' && (catName(tx) || 'تانية') !== category) return false;
         if (from && tx.d < from) return false;
         if (to && tx.d > to) return false;
         if (needle) {
-            const hay = [tx.n || '', tx.c || '', accountName(wallet, tx.a), tx.t === 'tr' ? accountName(wallet, tx.to) : '', String(tx.amt)]
+            const hay = [tx.n || '', catName(tx), accountName(wallet, tx.a), tx.t === 'tr' ? accountName(wallet, tx.to) : '', String(tx.amt)]
                 .join(' ').toLowerCase();
             if (hay.indexOf(needle) === -1) return false;
         }
@@ -203,7 +203,7 @@ export function Expenses({ wallet }: { wallet: W }) {
     const income = sumOf(list, 'in');
     const budgetTotal = wallet.budgets.reduce((sum: number, item: any) => sum + (Number(item.limit) || 0), 0);
     const byCat: Record<string, number> = {};
-    list.forEach((tx: Tx) => { if (tx.t === 'out') { const key = tx.c || 'تانية'; byCat[key] = (byCat[key] || 0) + (Number(tx.amt) || 0); } });
+    list.forEach((tx: Tx) => { if (tx.t === 'out') { const key = catName(tx) || 'تانية'; byCat[key] = (byCat[key] || 0) + (Number(tx.amt) || 0); } });
     const cats = Object.keys(byCat).map((key) => ({ key, value: byCat[key] })).sort((a, b) => b.value - a.value);
     const days = Number(todayISO().slice(8, 10)) || 1;
     const pct = budgetTotal > 0 ? Math.round((expense / budgetTotal) * 100) : 0;
@@ -349,7 +349,7 @@ export function Stats({ wallet }: { wallet: W }) {
     const byAcc: Record<string, number> = {};
     list.forEach((tx: Tx) => {
         if (tx.t !== 'out') return;
-        const key = tx.c || 'تانية';
+        const key = catName(tx) || 'تانية';
         byCat[key] = (byCat[key] || 0) + (Number(tx.amt) || 0);
         byAcc[tx.a] = (byAcc[tx.a] || 0) + (Number(tx.amt) || 0);
     });
@@ -444,7 +444,7 @@ export function Stats({ wallet }: { wallet: W }) {
             <SectionHead title="أكبر ٥ مصاريف" />
             <div style={{ marginTop: 6 }}>
                 {top.map((tx: Tx) => <div className="w-list-line" key={tx.id}>
-                    <span className="t">{tx.c || 'مصروف'}</span>
+                    <span className="t">{catName(tx) || 'مصروف'}</span>
                     <span className="s">{dayLabel(tx.d)}</span>
                     <span style={{ fontWeight: 800, color: '#ff9fb0', fontSize: 12.5 }}>{formatMoney(Number(tx.amt) || 0)}</span>
                 </div>)}
@@ -462,7 +462,7 @@ export function Budgets({ wallet }: { wallet: W }) {
     const spentByCat: Record<string, number> = {};
     wallet.allTx.forEach((tx: Tx) => {
         if (tx.t !== 'out' || tx.d.slice(0, 7) !== month) return;
-        const key = tx.c || 'تانية';
+        const key = catName(tx) || 'تانية';
         spentByCat[key] = (spentByCat[key] || 0) + (Number(tx.amt) || 0);
     });
     const totalLimit = wallet.budgets.reduce((s: number, i: any) => s + (Number(i.limit) || 0), 0);
@@ -1072,171 +1072,4 @@ export function Rates({ wallet }: { wallet: W }) {
     </>;
 }
 
-/* ------------------------------------------------------------------ backup */
-export function Backup({ wallet }: { wallet: W }) {
-    const [paste, setPaste] = useState('');
-    const [confirmRestore, setConfirmRestore] = useState(false);
-    const toast = useToast();
-
-    const doRestore = () => {
-        try {
-            const parsed = JSON.parse(paste);
-            if (!parsed || !Array.isArray(parsed.accounts) || typeof parsed.tx !== 'object') throw new Error('bad');
-            const months: Record<string, Tx[]> = {};
-            Object.keys(parsed.tx).forEach((month) => { if (Array.isArray(parsed.tx[month])) months[month] = parsed.tx[month]; });
-            wallet.restoreData({ accounts: parsed.accounts, tx: months, extra: parsed.extra });
-            setPaste(''); setConfirmRestore(false);
-            toast.show('اترجعت النسخة الاحتياطية.');
-        } catch (err) {
-            toast.show('الكود مش مقروء. اتأكد إنك ناسخ النسخة كلها.');
-            setConfirmRestore(false);
-        }
-    };
-
-    return <>
-        <ScreenHead title="النسخة الاحتياطية" icon="save" onBack={() => back()} />
-        <Card>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <Btn variant="ghost" onClick={() => {
-                    navigator.clipboard.writeText(JSON.stringify(wallet.exportData()));
-                    toast.show('اتنسخت نسختك الاحتياطية.');
-                }}><Icon name="copy" size={17} /> انسخ نسختي الاحتياطية</Btn>
-                <Btn variant="primary" onClick={() => {
-                    const blob = new Blob([JSON.stringify(wallet.exportData(), null, 2)], { type: 'application/json' });
-                    const link = document.createElement('a');
-                    link.href = URL.createObjectURL(blob);
-                    link.download = 'my-wallet-backup-' + todayISO() + '.json';
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
-                    toast.show('اتنزل ملف النسخة الاحتياطية على جهازك.');
-                }}><Icon name="save" size={17} /> نزّل نسخة احتياطية على جهازي</Btn>
-                <span className="w-field-label">الصق نسخة قديمة هنا للاسترجاع</span>
-                <textarea className="w-input" dir="ltr" rows={5} value={paste} onChange={(event) => setPaste(event.target.value)} placeholder="{ ... }" />
-                <Btn variant="ghost" onClick={() => {
-                    if (!paste.trim()) { toast.show('الصق النسخة الأول.'); return; }
-                    if (confirmRestore) doRestore(); else setConfirmRestore(true);
-                }}>{confirmRestore ? 'متأكد؟ البيانات هتتستبدل' : 'استرجع من النسخة'}</Btn>
-                {wallet.message ? <div className="w-help">{wallet.message}</div> : null}
-            </div>
-        </Card>
-        <Toast text={toast.text} />
-    </>;
-}
-
-/* ------------------------------------------------------------------ settings */
-export function Settings({ wallet, sync }: { wallet: W; sync: ReturnType<typeof useSync> }) {
-    const [mail, setMail] = useState('');
-    const [pass, setPass] = useState('');
-    const [confirmClear, setConfirmClear] = useState(false);
-    const toast = useToast();
-    const label = sync.status === 'synced' ? 'متزامن' : sync.status === 'syncing' ? 'بزامن…' : sync.status === 'pending' ? 'مستني نت' : sync.status === 'conflict' ? 'في نسخة أحدث' : sync.status === 'error' ? 'مشكلة' : 'مش داخل';
-
-    const clear = () => {
-        wallet.restoreData({ accounts: DEFAULT_ACCOUNTS, tx: {} });
-        setConfirmClear(false);
-        toast.show('اتمسحت الحركات ورجعت الحسابات لحالتها الأولى.');
-    };
-
-    return <>
-        <ScreenHead title="الإعدادات" icon="gear" onBack={() => back()} />
-        {syncConfigured() ? <Card>
-            <SectionHead title="المزامنة السحابية" />
-            <div style={{ marginTop: 8 }}>
-                {sync.email ? <>
-                    <div className="w-kv"><dt>الحساب</dt><dd>{sync.email}</dd></div>
-                    <div className="w-kv"><dt>الحالة</dt><dd style={{ color: sync.status === 'synced' ? '#7ff0b3' : '#ffd782' }}>{label}</dd></div>
-                    <div className="w-kv"><dt>آخر مزامنة</dt><dd>{sync.at ? new Date(sync.at).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}</dd></div>
-                    {sync.error ? <div className="w-help">{sync.error}</div> : null}
-                    <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-                        <Btn onClick={() => sync.pullForce()}>استرجاع من السحابة</Btn>
-                        <Btn variant="ghost" onClick={() => sync.syncNow()}>ارفع دلوقتي</Btn>
-                        <Btn variant="ghost" onClick={() => sync.leave()}>خروج</Btn>
-                    </div>
-                </> : <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <Field label="الإيميل" value={mail} onChange={setMail} ltr />
-                    <Field label="الباسورد" value={pass} onChange={setPass} type="password" ltr />
-                    <div style={{ display: 'flex', gap: 8 }}>
-                        <Btn onClick={() => sync.signIn(mail.trim(), pass)}>دخول</Btn>
-                        <Btn variant="ghost" onClick={() => sync.signUp(mail.trim(), pass)}>حساب جديد</Btn>
-                    </div>
-                    {sync.error ? <div className="w-help">{sync.error}</div> : null}
-                </div>}
-            </div>
-        </Card> : null}
-        <Card>
-            <SectionHead title="بياناتك" />
-            <div style={{ marginTop: 8 }}>
-                <div className="w-kv"><dt>عدد الحسابات</dt><dd>{wallet.accounts.length}</dd></div>
-                <div className="w-kv"><dt>عدد الحركات</dt><dd>{wallet.allTx.length}</dd></div>
-                <div className="w-kv"><dt>الشهور المسجلة</dt><dd>{wallet.months.length}</dd></div>
-            </div>
-        </Card>
-        <Card>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <Btn variant="ghost" onClick={() => back('/backup')}>افتح النسخة الاحتياطية</Btn>
-                <Btn variant="danger" onClick={() => { if (confirmClear) clear(); else setConfirmClear(true); }}>
-                    {confirmClear ? 'متأكد؟ هتمسح كل حاجة' : 'امسح كل البيانات'}
-                </Btn>
-            </div>
-        </Card>
-        <Toast text={toast.text} />
-    </>;
-}
-
-/* ------------------------------------------------------------------ help / more */
-export function Help() {
-    return <>
-        <ScreenHead title="مساعدة" icon="help" onBack={() => back()} />
-        <Card>
-            <div className="w-help">
-                <b>إزاي أسجل حركة؟</b><br />
-                من الزرار الأخضر في النص تحت، اختار مصروف أو دخل أو تحويل، اكتب المبلغ، اختار الحساب والفئة، واحفظ.
-            </div>
-        </Card>
-        <Card>
-            <div className="w-help">
-                <b>بياناتي محفوظة فين؟</b><br />
-                كل حاجة محفوظة على جهازك، ولو سجلت دخول في الإعدادات بتتزامن مع حسابك السحابي. تقدر تنزل نسخة احتياطية من شاشة النسخة الاحتياطية.
-            </div>
-        </Card>
-        <Card>
-            <div className="w-help">
-                <b>الأيقونات والألوان</b><br />
-                كل حساب ليه أيقونة ولون. لما تكتب اسم زي «فودافون» أو «كارت»، التطبيق يقترح اللون والأيقونة المناسبين، وتقدر تغيّرهم.
-            </div>
-        </Card>
-    </>;
-}
-
-export function More() {
-    const items = [
-        { to: '/accounts', label: 'الحسابات', icon: 'wallet', color: '#38bdf8' },
-        { to: '/expenses', label: 'المصروفات', icon: 'cart', color: '#f472b6' },
-        { to: '/income', label: 'الإيرادات', icon: 'trend', color: '#22e07a' },
-        { to: '/report', label: 'التقارير', icon: 'chart', color: '#a78bfa' },
-        { to: '/budgets', label: 'الميزانيات', icon: 'pie', color: '#c084fc' },
-        { to: '/goals', label: 'الأهداف', icon: 'target', color: '#22d3ee' },
-        { to: '/debts', label: 'الديون', icon: 'handshake', color: '#f5b83d' },
-        { to: '/assets', label: 'الأصول', icon: 'package', color: '#fbbf24' },
-        { to: '/lists', label: 'قوائم المشتريات', icon: 'cart', color: '#f472b6' },
-        { to: '/planned', label: 'المدفوعات', icon: 'calendar', color: '#38bdf8' },
-        { to: '/warranties', label: 'الضمانات', icon: 'shield', color: '#22e07a' },
-        { to: '/loyalty', label: 'كروت الولاء', icon: 'card', color: '#a78bfa' },
-        { to: '/rates', label: 'العملات', icon: 'exchange', color: '#f5b83d' },
-        { to: '/backup', label: 'النسخة الاحتياطية', icon: 'save', color: '#22d3ee' },
-        { to: '/settings', label: 'الإعدادات', icon: 'gear', color: '#94a3b8' },
-        { to: '/help', label: 'مساعدة', icon: 'help', color: '#38bdf8' },
-    ];
-    return <>
-        <ScreenHead title="كل الشاشات" icon="layers" onBack={() => back()} />
-        <div className="w-more-grid">
-            {items.map((item) => <a key={item.to} href={`#${item.to}`} className="w-tile"
-                style={{ '--tile-color': item.color, '--tile-glow': `${item.color}22` } as React.CSSProperties}>
-                <span className="w-tile-ico"><Icon name={item.icon} size={24} /></span>
-                <span className="w-tile-name">{item.label}</span>
-            </a>)}
-        </div>
-    </>;
-}
+export { Backup, Settings, Help, More } from './more-screens';
