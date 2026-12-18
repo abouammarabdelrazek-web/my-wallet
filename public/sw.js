@@ -1,4 +1,4 @@
-const CACHE = 'mahfaza-v8';
+const CACHE = 'mahfaza-v9';
 const NET_TIMEOUT = 3500;
 
 self.addEventListener('install', () => { self.skipWaiting(); });
