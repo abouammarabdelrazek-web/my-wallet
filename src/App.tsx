@@ -119,13 +119,6 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
         </div> : null}
 
 
-        <div className="w-quick-grid">
-            {QUICK.map((item) => <Link key={item.to} to={item.to} className="w-quick" style={{ '--tile-color': item.color } as React.CSSProperties}>
-                <span className="w-quick-ico" aria-hidden="true"><Icon name={item.icon} size={17} /></span>
-                <span className="w-quick-name">{item.name}</span>
-            </Link>)}
-        </div>
-
         <div>
             <SectionHead title="الحسابات" />
             <div className="w-acc-grid" style={{ marginTop: 8 }}>
