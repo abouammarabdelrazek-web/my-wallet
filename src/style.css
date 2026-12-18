@@ -61,7 +61,7 @@ h1, h2, h3, p { margin: 0; }
 .w-app {
     max-width: 480px;
     margin: 0 auto;
-    padding: max(10px, env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom));
+    padding: max(10px, env(safe-area-inset-top)) 16px calc(190px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -503,3 +503,14 @@ svg.lucide { stroke-width: 1.9; }
     border: 1px dashed rgba(120,170,240,0.28); background: rgba(20,44,74,0.35);
     color: #9fc0e4; font-size: 9px; font-weight: 700; text-align: center; padding: 2px 4px;
 }
+
+/* ============================================================ sticky form action */
+.w-form-bar {
+    position: fixed; inset-inline: 0; bottom: calc(75px + env(safe-area-inset-bottom)); z-index: 56;
+    max-width: 480px; margin: 0 auto; padding: 8px 16px 10px;
+    background: #05101e;
+    border-top: 1px solid var(--line-soft);
+}
+
+/* الزرار العائم بيطلع فوق الشريط الثابت في شاشات الإدخال */
+.w-nav.is-form .w-nav-fab { transform: translateY(-142px); }

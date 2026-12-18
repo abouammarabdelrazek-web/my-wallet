@@ -502,7 +502,9 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
         {error ? <div className="w-total-strip" style={{ borderColor: 'rgba(255,107,129,.4)', background: 'rgba(255,107,129,.1)', color: '#ffc2cc' }}>{error}</div> : null}
         {saved ? <div className="w-total-strip">{saved}</div> : null}
 
-        <Btn onClick={save}><Plus size={19} /> {kind === 'tr' ? 'سجّل التحويل' : kind === 'in' ? 'سجّل الدخل' : 'سجّل المصروف'}</Btn>
+        <div className="w-form-bar">
+            <Btn onClick={save}><Plus size={19} /> {kind === 'tr' ? 'سجّل التحويل' : kind === 'in' ? 'سجّل الدخل' : 'سجّل المصروف'}</Btn>
+        </div>
     </>;
 }
 
@@ -516,7 +518,8 @@ const NAV = [
 ];
 
 function NavBar({ path }: { path: string }) {
-    return <nav className="w-nav" dir="rtl">
+    const isForm = path === '/add' || path.indexOf('/edit') === 0;
+    return <nav className={`w-nav${isForm ? ' is-form' : ''}`} dir="rtl">
         <div className="w-nav-inner">
             {NAV.map((item) => item.to === '/add'
                 ? <button key={item.to} type="button" className="w-nav-fab" aria-label="إضافة حركة"
