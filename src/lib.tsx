@@ -7,6 +7,9 @@ import {
     Calendar, PiggyBank, Flag, Receipt, Handshake, Package, Layers, Clock, TrendingUp, TrendingDown,
     PieChart, Trash2, Pencil, Search, Bell, Menu, X, MoreVertical, ChevronLeft, ChevronRight, Check,
     Filter, Sparkles, ArrowLeft, ArrowUpRight, ArrowDownRight, Utensils, Building2, Copy, Info,
+    Coffee, Fuel, Bus, Dumbbell, Scissors, Stethoscope, Glasses, GraduationCap, Baby, BookOpen,
+    Ticket, Wifi, Droplet, Flame, Sofa, Hammer, Croissant, Apple, Beef, Sandwich, Truck,
+    Clapperboard, Gamepad2, Percent, Cpu, Printer, HeartHandshake, Smile, FlaskConical,
 } from 'lucide-react';
 import { Account, formatDay, todayISO, yesterdayISO } from './store';
 
@@ -66,6 +69,12 @@ const ICONS: Record<string, any> = {
     sliders: SlidersHorizontal, calendar: Calendar, piggy: PiggyBank, flag: Flag,
     receipt: Receipt, handshake: Handshake, package: Package, layers: Layers, clock: Clock,
     trend: TrendingUp, pie: PieChart, building: Building2, utensils: Utensils, copy: Copy,
+    coffee: Coffee, fuel: Fuel, bus: Bus, gym: Dumbbell, scissors: Scissors, doctor: Stethoscope,
+    glasses: Glasses, school: GraduationCap, baby: Baby, book: BookOpen, ticket: Ticket, wifi: Wifi,
+    water: Droplet, flame: Flame, sofa: Sofa, hammer: Hammer, bakery: Croissant, apple: Apple,
+    beef: Beef, sandwich: Sandwich, truck: Truck, cinema: Clapperboard, gamepad: Gamepad2,
+    percent: Percent, cpu: Cpu, printer: Printer, charity: HeartHandshake, smile: Smile,
+    lab: FlaskConical,
 };
 
 const EMOJI_TO_ICON: Record<string, string> = {
@@ -172,9 +181,187 @@ export const CAT_STYLE: Record<string, { icon: string; color: string }> = {
     'هدية': { icon: 'gift', color: '#f472b6' },
 };
 
+/* ------------------------------------------------------- expense categories */
+export type CatGroup = { group: string; items: { name: string; icon: string; color: string }[] };
+
+export const CAT_GROUPS: CatGroup[] = [
+    { group: 'أكل وشرب', items: [
+        { name: 'مطاعم', icon: 'utensils', color: '#fb7185' },
+        { name: 'قهوة', icon: 'coffee', color: '#f0b90b' },
+        { name: 'سوبر ماركت', icon: 'cart', color: '#22c55e' },
+        { name: 'خضار وفاكهة', icon: 'apple', color: '#84cc16' },
+        { name: 'لحوم', icon: 'beef', color: '#f87171' },
+        { name: 'مخبوزات', icon: 'bakery', color: '#fb923c' },
+        { name: 'دليفري', icon: 'package', color: '#f472b6' },
+        { name: 'وجبات سريعة', icon: 'sandwich', color: '#facc15' },
+        { name: 'أكل وشرب', icon: 'utensils', color: '#fb7185' },
+    ] },
+    { group: 'البيت', items: [
+        { name: 'إيجار', icon: 'home', color: '#a78bfa' },
+        { name: 'كهربا', icon: 'bolt', color: '#facc15' },
+        { name: 'مايه', icon: 'water', color: '#38bdf8' },
+        { name: 'غاز', icon: 'flame', color: '#fb923c' },
+        { name: 'صيانة', icon: 'hammer', color: '#94a3b8' },
+        { name: 'أثاث', icon: 'sofa', color: '#c084fc' },
+        { name: 'أدوات منزلية', icon: 'store', color: '#22d3ee' },
+        { name: 'إنترنت المنزل', icon: 'wifi', color: '#0ea5e9' },
+        { name: 'بيت', icon: 'home', color: '#a78bfa' },
+    ] },
+    { group: 'مواصلات', items: [
+        { name: 'بنزين', icon: 'fuel', color: '#38bdf8' },
+        { name: 'صيانة عربية', icon: 'tools', color: '#94a3b8' },
+        { name: 'مواصلات عامة', icon: 'bus', color: '#22d3ee' },
+        { name: 'تاكسي/أوبر', icon: 'car', color: '#60a5fa' },
+        { name: 'ترخيص', icon: 'receipt', color: '#fbbf24' },
+        { name: 'مخالفات', icon: 'flag', color: '#f87171' },
+        { name: 'مواصلات', icon: 'car', color: '#38bdf8' },
+    ] },
+    { group: 'صحة', items: [
+        { name: 'أدوية', icon: 'pill', color: '#c084fc' },
+        { name: 'دكتور', icon: 'doctor', color: '#818cf8' },
+        { name: 'تحاليل', icon: 'lab', color: '#a78bfa' },
+        { name: 'أسنان', icon: 'smile', color: '#22d3ee' },
+        { name: 'نظارة', icon: 'glasses', color: '#38bdf8' },
+        { name: 'تأمين صحي', icon: 'shield', color: '#4ade80' },
+        { name: 'صحة', icon: 'pill', color: '#c084fc' },
+    ] },
+    { group: 'شخصي', items: [
+        { name: 'لبس', icon: 'shirt', color: '#22d3ee' },
+        { name: 'حلاقة', icon: 'scissors', color: '#f472b6' },
+        { name: 'عطور', icon: 'sparkles', color: '#e879f9' },
+        { name: 'جيم', icon: 'gym', color: '#4ade80' },
+        { name: 'موبايل', icon: 'phone', color: '#38bdf8' },
+        { name: 'اشتراكات', icon: 'layers', color: '#a78bfa' },
+        { name: 'ملابس', icon: 'shirt', color: '#22d3ee' },
+    ] },
+    { group: 'أسرة', items: [
+        { name: 'أطفال', icon: 'baby', color: '#f472b6' },
+        { name: 'مدرسة', icon: 'school', color: '#60a5fa' },
+        { name: 'دروس', icon: 'book', color: '#a78bfa' },
+        { name: 'هدايا', icon: 'gift', color: '#e879f9' },
+        { name: 'مناسبات', icon: 'ticket', color: '#fbbf24' },
+    ] },
+    { group: 'مال', items: [
+        { name: 'أقساط', icon: 'calendar', color: '#4ade80' },
+        { name: 'قروض', icon: 'bank', color: '#f87171' },
+        { name: 'ضرائب', icon: 'percent', color: '#fbbf24' },
+        { name: 'تأمين', icon: 'shield', color: '#38bdf8' },
+        { name: 'استثمار', icon: 'chart', color: '#a78bfa' },
+        { name: 'تحويلات', icon: 'exchange', color: '#22d3ee' },
+        { name: 'صدقة وزكاة', icon: 'charity', color: '#4ade80' },
+    ] },
+    { group: 'عمل', items: [
+        { name: 'معدات', icon: 'wrench', color: '#60a5fa' },
+        { name: 'برامج', icon: 'cpu', color: '#818cf8' },
+        { name: 'شحن', icon: 'truck', color: '#38bdf8' },
+        { name: 'مطبوعات', icon: 'printer', color: '#94a3b8' },
+        { name: 'شغل', icon: 'briefcase', color: '#4ade80' },
+    ] },
+    { group: 'ترفيه', items: [
+        { name: 'سفر', icon: 'plane', color: '#38bdf8' },
+        { name: 'سينما', icon: 'cinema', color: '#f472b6' },
+        { name: 'خروجات', icon: 'gamepad', color: '#a78bfa' },
+        { name: 'كتب', icon: 'book', color: '#fbbf24' },
+        { name: 'ترفيه', icon: 'film', color: '#facc15' },
+    ] },
+    { group: 'أخرى', items: [
+        { name: 'طوارئ', icon: 'flag', color: '#f87171' },
+        { name: 'متنوع', icon: 'dot', color: '#94a3b8' },
+        { name: 'تانية', icon: 'dot', color: '#94a3b8' },
+    ] },
+];
+
+CAT_GROUPS.forEach((g) => g.items.forEach((item) => { CAT_STYLE[item.name] = { icon: item.icon, color: item.color }; }));
+
+export const EXPENSE_CAT_NAMES = CAT_GROUPS.reduce<string[]>((all, g) => all.concat(g.items.map((i) => i.name)), []);
+
+export const CAT_KEYWORDS: [string[], string][] = [
+    [['بنزين', 'سولار', 'وقود', 'محطة', 'تعمير'], 'بنزين'],
+    [['صيدلية', 'دوا', 'دواء', 'أدوية', 'فارما'], 'أدوية'],
+    [['دكتور', 'طبيب', 'عيادة', 'كشف'], 'دكتور'],
+    [['تحاليل', 'معمل', 'أشعة'], 'تحاليل'],
+    [['أسنان', 'ضرس', 'سنان'], 'أسنان'],
+    [['نظارة', 'نضارة', 'عدسات'], 'نظارة'],
+    [['قهوة', 'كافيه', 'كوفي', 'نسكافيه', 'ستاربكس'], 'قهوة'],
+    [['سوبر ماركت', 'سوق', 'بقالة', 'كارفور', 'هايبر'], 'سوبر ماركت'],
+    [['خضار', 'فاكهة', 'فكهاني', 'خضرجي'], 'خضار وفاكهة'],
+    [['لحمة', 'لحوم', 'جزار', 'فراخ', 'سمك'], 'لحوم'],
+    [['عيش', 'مخبوزات', 'فينو', 'خبز'], 'مخبوزات'],
+    [['دليفري', 'طلبات', 'أوردر'], 'دليفري'],
+    [['مطعم', 'عشاء', 'غدا', 'فطار'], 'مطاعم'],
+    [['وجبات سريعة', 'برجر', 'بيتزا', 'شاورما', 'كنتاكي'], 'وجبات سريعة'],
+    [['إيجار', 'شقة'], 'إيجار'],
+    [['كهربا', 'كهرباء', 'نور', 'عداد'], 'كهربا'],
+    [['مايه', 'مياه'], 'مايه'],
+    [['غاز', 'أنبوبة', 'انبوبة'], 'غاز'],
+    [['نت', 'إنترنت', 'انترنت', 'واي فاي', 'راوتر'], 'إنترنت المنزل'],
+    [['صيانة', 'تصليح', 'سباك', 'كهربائي', 'نجار'], 'صيانة'],
+    [['أثاث', 'كنبة', 'سرير', 'تكييف'], 'أثاث'],
+    [['أوبر', 'تاكسي', 'كريم'], 'تاكسي/أوبر'],
+    [['ميكروباص', 'أتوبيس', 'مترو', 'تذكرة', 'مواصلة'], 'مواصلات عامة'],
+    [['ترخيص', 'رخصة'], 'ترخيص'],
+    [['مخالفة', 'مخالفات', 'غرامة'], 'مخالفات'],
+    [['جيم', 'نادي', 'رياضة', 'تمرين'], 'جيم'],
+    [['حلاق', 'حلاقة'], 'حلاقة'],
+    [['عطر', 'برفان', 'عطور'], 'عطور'],
+    [['هدية', 'هدايا'], 'هدايا'],
+    [['مدرسة'], 'مدرسة'],
+    [['درس', 'دروس', 'كورس', 'سنتر'], 'دروس'],
+    [['سفر', 'طيران', 'فندق', 'رحلة'], 'سفر'],
+    [['سينما', 'فيلم'], 'سينما'],
+    [['خروجة', 'خروجات', 'فسحة'], 'خروجات'],
+    [['كتاب', 'كتب'], 'كتب'],
+    [['اشتراك', 'نتفليكس', 'سبوتيفاي', 'يوتيوب'], 'اشتراكات'],
+    [['قسط', 'أقساط', 'اقساط'], 'أقساط'],
+    [['قرض', 'قروض', 'سلفة'], 'قروض'],
+    [['ضريبة', 'ضرائب'], 'ضرائب'],
+    [['تأمين', 'بوليصة'], 'تأمين'],
+    [['زكاة', 'صدقة', 'تبرع'], 'صدقة وزكاة'],
+    [['شحن', 'توصيل', 'نقل'], 'شحن'],
+    [['طباعة', 'مطبوعات', 'بنر'], 'مطبوعات'],
+    [['طوارئ', 'حادث'], 'طوارئ'],
+    [['لبس', 'هدوم', 'ملابس', 'جزمة', 'قميص'], 'لبس'],
+    [['موبايل', 'رصيد', 'كارت شحن'], 'موبايل'],
+    [['طفل', 'أطفال', 'اطفال', 'بيبي'], 'أطفال'],
+];
+
+export function loadCustomCats(): string[] {
+    try {
+        const raw = localStorage.getItem('w1.customCats');
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.filter((item) => typeof item === 'string' && item.trim()) : [];
+    } catch (e) { return []; }
+}
+
+export function saveCustomCat(name: string) {
+    const clean = (name || '').trim();
+    if (!clean) return;
+    const list = loadCustomCats();
+    if (list.indexOf(clean) < 0) {
+        list.push(clean);
+        try { localStorage.setItem('w1.customCats', JSON.stringify(list)); } catch (e) { /* ignore */ }
+    }
+}
+
+export function suggestCat(text: string) {
+    const value = (text || '').trim();
+    if (value.length < 2) return '';
+    const custom = loadCustomCats();
+    for (let k = 0; k < custom.length; k += 1) {
+        if (custom[k].length > 1 && value.indexOf(custom[k]) >= 0) return custom[k];
+    }
+    for (let i = 0; i < CAT_KEYWORDS.length; i += 1) {
+        const words = CAT_KEYWORDS[i][0];
+        for (let j = 0; j < words.length; j += 1) {
+            if (value.indexOf(words[j]) >= 0) return CAT_KEYWORDS[i][1];
+        }
+    }
+    return '';
+}
+
 export function catStyle(name?: string) {
     const key = name || 'تانية';
-    return CAT_STYLE[key] || { icon: 'dot', color: FALLBACK_COLORS[hashOf(key) % FALLBACK_COLORS.length] };
+    return CAT_STYLE[key] || { icon: 'sparkles', color: FALLBACK_COLORS[hashOf(key) % FALLBACK_COLORS.length] };
 }
 
 /* ------------------------------------------------------------------ atoms */
@@ -250,17 +437,35 @@ export function AccountChips({ wallet, value, onChange }: { wallet: any; value: 
 }
 
 export function CatPicker({ options, value, onChange }: { options: string[]; value: string; onChange: (value: string) => void }) {
-    return <div className="w-cat-grid">
-        {options.map((name) => {
-            const look = catStyle(name);
-            return <button key={name} type="button"
-                className={`w-cat-tile${value === name ? ' is-on' : ''}`}
-                style={{ '--cat': look.color } as React.CSSProperties}
-                onClick={() => onChange(name)}>
-                <span className="w-cat-tile-ico" aria-hidden="true"><Icon name={look.icon} size={19} /></span>
-                <span>{name}</span>
-            </button>;
-        })}
+    const grouped = CAT_GROUPS.map((g) => ({ group: g.group, items: g.items.filter((item) => options.indexOf(item.name) >= 0) }))
+        .filter((g) => g.items.length > 0);
+    const loose = options.filter((name) => !CAT_GROUPS.some((g) => g.items.some((item) => item.name === name)))
+        .map((name) => ({ name, icon: catStyle(name).icon, color: catStyle(name).color }));
+    return <div className="w-cat-groups">
+        {grouped.map((g) => <div key={g.group} className="w-cat-block">
+            <span className="w-cat-group-label">{g.group}</span>
+            <div className="w-cat-grid">
+                {g.items.map((item) => <button key={item.name} type="button"
+                    className={`w-cat-tile${value === item.name ? ' is-on' : ''}`}
+                    style={{ '--cat': item.color } as React.CSSProperties}
+                    onClick={() => onChange(item.name)}>
+                    <span className="w-cat-tile-ico" aria-hidden="true"><Icon name={item.icon} size={19} /></span>
+                    <span>{item.name}</span>
+                </button>)}
+            </div>
+        </div>)}
+        {loose.length > 0 ? <div className="w-cat-block">
+            <span className="w-cat-group-label">فئات تانية</span>
+            <div className="w-cat-grid">
+                {loose.map((item) => <button key={item.name} type="button"
+                    className={`w-cat-tile${value === item.name ? ' is-on' : ''}`}
+                    style={{ '--cat': item.color } as React.CSSProperties}
+                    onClick={() => onChange(item.name)}>
+                    <span className="w-cat-tile-ico" aria-hidden="true"><Icon name={item.icon} size={19} /></span>
+                    <span>{item.name}</span>
+                </button>)}
+            </div>
+        </div> : null}
     </div>;
 }
 

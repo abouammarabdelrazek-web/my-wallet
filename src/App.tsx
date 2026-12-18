@@ -15,7 +15,7 @@ import {
 import { Records, Stats, Expenses, Income, Budgets, Goals, Debts, Assets, Lists, PlannedScreen, Warranties, Loyalty, Rates, Backup, Settings, Help, More } from './screens';
 
 type Wallet = ReturnType<typeof useWallet>;
-const EXPENSE_CATS = ['أكل وشرب', 'مواصلات', 'بيت', 'شغل', 'صحة', 'ترفيه', 'ملابس', 'تانية'];
+import { EXPENSE_CAT_NAMES as EXPENSE_CATS, suggestCat, loadCustomCats, saveCustomCat } from './lib';
 const INCOME_CATS = ['راتب', 'إعلانات', 'شغل حر', 'استثمار', 'هدية', 'تانية'];
 
 function assetsTotal(wallet: Wallet) {
@@ -50,49 +50,22 @@ function useAlerts(wallet: Wallet) {
 
 /* ------------------------------------------------------------------ ayah */
 function AyahCard() {
-    return <div className="w-ayah" aria-label="آية من سورة الكهف">
-        <svg className="w-ayah-bg" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-            <defs>
-                <linearGradient id="ayah-sky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0b2b4a" />
-                    <stop offset="62%" stopColor="#08203a" />
-                    <stop offset="100%" stopColor="#04101e" />
-                </linearGradient>
-                <linearGradient id="ayah-dome" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#123a5e" />
-                    <stop offset="100%" stopColor="#07182b" />
-                </linearGradient>
-                <radialGradient id="ayah-glow" cx="50%" cy="80%" r="60%">
-                    <stop offset="0%" stopColor="#f0c761" stopOpacity="0.16" />
-                    <stop offset="100%" stopColor="#f0c761" stopOpacity="0" />
-                </radialGradient>
-            </defs>
-            <rect width="240" height="150" fill="url(#ayah-sky)" />
-            <rect width="240" height="150" fill="url(#ayah-glow)" />
-            <g fill="#ffffff" opacity="0.5">
-                <circle cx="26" cy="22" r="0.9" /><circle cx="58" cy="14" r="0.7" /><circle cx="96" cy="26" r="0.8" />
-                <circle cx="150" cy="18" r="0.7" /><circle cx="196" cy="30" r="0.9" /><circle cx="214" cy="12" r="0.6" />
-            </g>
-            <g opacity="0.55">
-                <path d="M206 20a11 11 0 1 0 0 20 13 13 0 1 1 0-20z" fill="#f0c761" opacity="0.55" />
-            </g>
-            <g fill="url(#ayah-dome)">
-                <path d="M0 150v-26h12v-16c0-9 7-16 16-16s16 7 16 16v16h10v-34h5v34h9v-20c0-11 8-20 19-20s19 9 19 20v20h12v-40h4v40h8v-16c0-8 6-14 14-14s14 6 14 14v16h12v-28h4v28h10v-14c0-8 6-14 14-14s14 6 14 14v14h12v-22h4v22h12v26z" />
-                <path d="M0 150v-14h6v-30l4-6 4 6v30h7v-18h5v18h8v-26l3-5 3 5v26h9v-12h5v12h8v-20l4-6 4 6v20h9v-10h5v10h8v-24l3-5 3 5v24h9v-14h5v14h8v-18l4-6 4 6v18h9v-8h5v8h8v-16l3-5 3 5v16h9v-12h5v12h8v-10h5v10h9v14z" opacity="0.85" />
-            </g>
-        </svg>
-        <div className="w-ayah-frame" aria-hidden="true" />
-        <div className="w-ayah-inner">
-            <span className="w-ayah-bism">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</span>
-            <span className="w-ayah-text">﴿وَلَولا إِذ دَخَلتَ جَنَّتَكَ قُلتَ ما شاءَ اللَّهُ لا قُوَّةَ إِلّا بِاللَّهِ ﴾ <span className="w-ayah-ref">[الكهف: ٣٩]</span></span>
-            <span className="w-ayah-sadaq">صَدَقَ اللَّهُ الْعَظِيم</span>
-        </div>
+    return <div className="w-ayah">
+        <img src="./ayah-card.webp" width={768} height={478} alt="بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ وَلَوْلَا إِذْ دَخَلْتَ جَنَّتَكَ قُلْتَ مَا شَاءَ اللَّهُ لَا قُوَّةَ إِلَّا بِاللَّهِ [الكهف: ٣٩]" decoding="async" fetchPriority="high" />
     </div>;
 }
 
 /* ------------------------------------------------------------------ home */
 function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch: () => void; onAlerts: () => void; alerts: { text: string; tone: string }[] }) {
     const [detail, setDetail] = useState('');
+    const [hideTotal, setHideTotal] = useState<boolean>(() => {
+        try { return localStorage.getItem('w1.hideTotal') === '1'; } catch (e) { return false; }
+    });
+    const toggleTotal = () => setHideTotal((prev) => {
+        const next = !prev;
+        try { localStorage.setItem('w1.hideTotal', next ? '1' : '0'); } catch (e) { /* ignore */ }
+        return next;
+    });
     const detailAccount = wallet.accounts.filter((account) => account.id === detail)[0];
     const now = todayISO().slice(0, 7);
     const monthTx = wallet.allTx.filter((tx) => tx.d.slice(0, 7) === now);
@@ -115,9 +88,12 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
             <div className="w-money">
                 <div className="w-money-top">
                     <span className="w-money-label">إجمالي المال</span>
+                    <button type="button" className="w-eye" onClick={toggleTotal}
+                        aria-label={hideTotal ? 'إظهار الإجمالي' : 'إخفاء الإجمالي'} aria-pressed={hideTotal}>
+                        {hideTotal ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
                 </div>
-                <div className="w-money-value"><Amount value={wallet.total} /></div>
-                
+                <div className="w-money-value">{hideTotal ? <bdi>••••</bdi> : <Amount value={wallet.total} />}</div>
                 <div className="w-money-foot">
                     <span>{monthTx.length} حركة الشهر ده</span>
                 </div>
@@ -131,9 +107,9 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
 
 
         <div>
-            <SectionHead title="الحسابات" action={<Link className="w-more-link" to="/accounts">عرض الكل <ChevronLeft size={13} /></Link>} />
+            <SectionHead title="الحسابات" />
             <div className="w-acc-grid" style={{ marginTop: 8 }}>
-                {wallet.accounts.slice(0, 6).map((account) => {
+                {wallet.accounts.map((account) => {
                     const balance = wallet.balances[account.id] || 0;
                     return <button key={account.id} type="button" className="w-acc"
                         style={{ '--acc': accountColor(account) } as React.CSSProperties}
@@ -148,11 +124,11 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
         </div>
 
         <div>
-            <SectionHead title="آخر الحركات" action={<Link className="w-more-link" to="/records">عرض الكل <ChevronLeft size={13} /></Link>} />
+            <SectionHead title="آخر الحركات" />
             <Card style={{ marginTop: 8, padding: '6px 12px' }}>
                 {wallet.allTx.length === 0
                     ? <Empty icon="receipt" title="لسه مفيش حركات" note="سجّل أول حركة من الزرار الأخضر." />
-                    : <TxList wallet={wallet} txs={wallet.allTx.slice(0, 5)} />}
+                    : <TxList wallet={wallet} txs={wallet.allTx} />}
             </Card>
         </div>
 
@@ -427,6 +403,7 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
     const [account, setAccount] = useState(first);
     const [target, setTarget] = useState(second);
     const [category, setCategory] = useState('');
+    const [customCat, setCustomCat] = useState('');
     const [note, setNote] = useState('');
     const [date, setDate] = useState(todayISO());
     const [showDate, setShowDate] = useState(false);
@@ -436,7 +413,9 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
     useEffect(() => { if (!account && first) setAccount(first); }, [first]);
     useEffect(() => { if (!target && second) setTarget(second); }, [second]);
 
-    const cats = kind === 'in' ? INCOME_CATS : EXPENSE_CATS;
+    const customList = loadCustomCats();
+    const cats = (kind === 'in' ? INCOME_CATS : EXPENSE_CATS).concat(customList.filter((item) => (kind === 'in' ? INCOME_CATS : EXPENSE_CATS).indexOf(item) < 0));
+    const needsCustom = category === 'تانية' || category === 'متنوع' || category === 'أخرى';
 
     const save = () => {
         const value = Number(amount);
@@ -445,16 +424,20 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
         if (!account) { setSaved(''); setError('اختار الحساب.'); return; }
         if (kind === 'tr' && (!target || target === account)) { setSaved(''); setError('التحويل محتاج حسابين مختلفين.'); return; }
         if (kind !== 'tr' && !category) { setSaved(''); setError('اختار الفئة.'); return; }
+        if (kind !== 'tr' && needsCustom && !customCat.trim()) { setSaved(''); setError('اكتب اسم الصرف بالظبط.'); return; }
+        const finalCat = needsCustom && customCat.trim() ? customCat.trim() : category;
+        if (needsCustom && customCat.trim()) saveCustomCat(customCat.trim());
         const tx: Tx = { id: newId('tx'), d: date, t: kind, amt: value, a: account };
         if (kind === 'tr') tx.to = target;
-        if (kind !== 'tr') tx.c = category;
+        if (kind !== 'tr') tx.c = finalCat;
         if (note.trim()) tx.n = note.trim();
         wallet.addTx(tx);
         setError('');
-        setSaved(`اتسجل ${kind === 'tr' ? 'تحويل' : (category || 'حركة')} بـ ${formatMoney(value)} ${dayLabel(date)}.`);
+        setSaved(`اتسجل ${kind === 'tr' ? 'تحويل' : (finalCat || 'حركة')} بـ ${formatMoney(value)} ${dayLabel(date)}.`);
         setAmount('');
         setNote('');
         setCategory('');
+        setCustomCat('');
     };
 
     return <>
@@ -492,6 +475,7 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
                 <SectionHead title="الفئة" />
                 <div style={{ marginTop: 10 }}>
                     <CatPicker options={cats} value={category} onChange={(value) => { setCategory(value); setSaved(''); }} />
+                    {needsCustom ? <Field label={kind === 'in' ? 'اسم الدخل بالظبط' : 'اسم الصرف بالظبط'} value={customCat} onChange={setCustomCat} placeholder="مثال: صيانة تكييف" /> : null}
                 </div>
             </Card>
         </>}
