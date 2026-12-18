@@ -88,7 +88,8 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
             <AyahCard />
             <div className="w-money">
                 <div className="w-money-top">
-                    <span className="w-money-label">إجمالي المال</span>
+                    <span className="w-acc-badge"><Wallet size={12} /></span>
+                    <span className="w-money-label">My Money</span>
                     <button type="button" className="w-eye" onClick={toggleTotal}
                         aria-label={hideTotal ? 'إظهار الإجمالي' : 'إخفاء الإجمالي'} aria-pressed={hideTotal}>
                         {hideTotal ? <EyeOff size={11} /> : <Eye size={11} />}
