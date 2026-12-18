@@ -1,4 +1,4 @@
-const CACHE = 'mahfaza-v5';
+const CACHE = 'mahfaza-v6';
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 

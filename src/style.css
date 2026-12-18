@@ -492,3 +492,11 @@ h1, h2, h3, p { margin: 0; }
 }
 .w-ring-hole b { font-size: 15px; font-weight: 800; color: #fff; }
 .w-ring-hole em { font-style: normal; font-size: 9px; color: var(--muted); }
+
+/* ============================================================ polish */
+bdi, .w-amt, .w-money-value bdi, .w-acc-val bdi, .w-tx-amt, .w-kv dd, .w-bar-val {
+    font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+}
+svg.lucide { stroke-width: 1.9; }
+.w-amt { display: inline-flex; align-items: baseline; gap: 2px; }
+.w-cur { opacity: 0.8; }
