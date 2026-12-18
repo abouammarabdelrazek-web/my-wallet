@@ -518,3 +518,10 @@ svg.lucide { stroke-width: 1.9; }
 }
 .w-cat-mini.is-del { border-color: rgba(255,107,129,0.6); color: #ff9aa9; }
 .w-cat-editor { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid rgba(120,170,240,0.25); background: rgba(10,28,50,0.7); }
+
+.w-cat-grid.is-dense { grid-auto-flow: row dense; align-items: stretch; }
+.w-cat-chip {
+    display: flex; align-items: center; justify-content: center; min-height: 34px; border-radius: 12px;
+    border: 1px dashed rgba(120,170,240,0.28); background: rgba(20,44,74,0.35);
+    color: #9fc0e4; font-size: 9px; font-weight: 700; text-align: center; padding: 2px 4px;
+}

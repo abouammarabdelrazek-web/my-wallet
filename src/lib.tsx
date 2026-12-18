@@ -550,7 +550,7 @@ export function CatPicker({ options, value, onChange }: { options: string[]; val
     };
 
     const tile = (item: { name: string; icon: string; color: string; rec?: CatRec }) => {
-        const custom = !!item.rec || loadCustomCats().indexOf(item.name) >= 0;
+        const custom = (!!item.rec && item.rec.custom === true) || loadCustomCats().indexOf(item.name) >= 0;
         return <span key={item.name + tick} className={'w-cat-wrap' + (custom ? ' is-custom' : '')}>
             <button type="button"
                 className={'w-cat-tile' + (value === item.name ? ' is-on' : '')}
@@ -587,14 +587,14 @@ export function CatPicker({ options, value, onChange }: { options: string[]; val
             </div>
             <span className="w-field-label">الحركات القديمة هتفضل مربوطة بنفس الفئة.</span>
         </div> : null}
-        {grouped.map((g) => <div key={g.group} className="w-cat-block">
-            <span className="w-cat-group-label">{g.group}</span>
-            <div className="w-cat-grid">{g.items.map((item) => tile({ name: item.name, icon: item.icon, color: item.color, rec: registry.filter((r) => r.name === item.name)[0] }))}</div>
-        </div>)}
-        {loose.length > 0 ? <div className="w-cat-block">
-            <span className="w-cat-group-label">{needle ? 'نتايج' : 'فئات مخصصة'}</span>
-            <div className="w-cat-grid">{loose.map(tile)}</div>
-        </div> : null}
+        <div className="w-cat-grid is-dense">
+            {grouped.map((g) => [
+                <span key={'label-' + g.group} className="w-cat-chip">{g.group}</span>,
+                ...g.items.map((item) => tile({ name: item.name, icon: item.icon, color: item.color, rec: registry.filter((r) => r.name === item.name)[0] })),
+            ])}
+            {loose.map(tile)}
+        </div>
+        {loose.length > 0 && !needle ? <span className="w-cat-group-label">فئات مخصصة</span> : null}
         {visible.length === 0 ? <span className="w-field-label">مفيش فئة بالاسم ده — اكتبها في «اسم الصرف» وهيضاف لوحده.</span> : null}
     </div>;
 }
