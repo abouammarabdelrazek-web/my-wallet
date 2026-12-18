@@ -528,7 +528,7 @@ async function loadChart() {
     if (!chartLib) {
         const mod: any = await import('chart.js/auto');
         const Ctor = mod.default || mod.Chart;
-        Ctor.defaults.font.family = 'Cairo, system-ui, -apple-system, Tahoma, sans-serif';
+        Ctor.defaults.font.family = "'Inter','Cairo',system-ui,-apple-system,Tahoma,sans-serif";
         Ctor.defaults.font.size = 11;
         Ctor.defaults.color = '#93a7c4';
         chartLib = Ctor;
