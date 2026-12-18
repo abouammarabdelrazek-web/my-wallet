@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { buildDemo, saveDemoIds } from './demo';
 import { readSession } from './sync';
 import { useLocalState } from './ui';
 
@@ -214,47 +213,6 @@ export function useWallet() {
             if (found.length) setAccounts(current.concat(found));
         } catch (error) { /* ignore */ }
     }, [accountsSaved.ready]);
-
-    /* بيانات تجريبية مرة واحدة — كلها بمعرّفات demo- عشان تتشال بعدين من غير ما تلمس أي حاجة تانية. */
-    const demoDone = useRef(false);
-    useEffect(() => {
-        if (!accountsSaved.ready || !indexSaved.ready || demoDone.current) return;
-        demoDone.current = true;
-        try {
-            const store = window.localStorage;
-            if (store.getItem('w1.demoLoaded') === '1') return;
-            const current = Array.isArray(accounts) ? accounts : [];
-            const have: Record<string, boolean> = {};
-            current.forEach((account) => { have[account.id] = true; });
-            const base = [
-                { id: 'cash', name: 'كاش' }, { id: 'card', name: 'كارت' },
-                { id: 'invest', name: 'استثمارات' }, { id: 'fawry', name: 'فوري' },
-            ].filter((account) => !have[account.id]).map((account) => ({ ...account, opening: 0 }));
-            const nextAccounts = current.concat(base);
-            if (base.length) setAccounts(nextAccounts);
-            const find = (word: string) => {
-                const hit = nextAccounts.filter((account) => String(account.name || '').indexOf(word) !== -1)[0];
-                return hit ? hit.id : undefined;
-            };
-            const demo = buildDemo(nextAccounts.map((account) => account.id), { etisalat: find('اتصالات'), vodafone: find('فودافون') });
-            const grouped: Record<string, Tx[]> = {};
-            demo.tx.forEach((tx) => { const month = monthOf(tx.d); grouped[month] = (grouped[month] || []).concat([tx]); });
-            setByMonth((prev) => {
-                const next = { ...prev };
-                Object.keys(grouped).forEach((month) => { next[month] = (next[month] || []).concat(grouped[month]); });
-                return next;
-            });
-            setIndex((prev) => {
-                const list = Array.isArray(prev) ? prev : [];
-                const missing = Object.keys(grouped).filter((month) => list.indexOf(month) === -1);
-                return missing.length ? list.concat(missing).sort() : list;
-            });
-            setGoals((prev) => (Array.isArray(prev) ? prev : []).concat([demo.goal]));
-            setBudgets((prev) => (Array.isArray(prev) ? prev : []).concat(demo.budgets));
-            saveDemoIds(demo.tx, [demo.goal.id], demo.budgets.map((item) => item.id));
-            store.setItem('w1.demoLoaded', '1');
-        } catch (error) { /* ignore */ }
-    }, [accountsSaved.ready, indexSaved.ready]);
 
     const hydrateMonth = (month: string, list: Tx[]) => {
         setByMonth((prev) => (prev[month] ? prev : { ...prev, [month]: list }));
