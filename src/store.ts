@@ -39,7 +39,7 @@ const LOYALTY_KEY = 'w1.loyalty';
 const RATES_KEY = 'w1.rates';
 const ICONS_KEY = 'w1.icons';
 const PROFILE_KEY = 'w1.profile';
-const DEFAULT_PROFILE: Profile = { name: 'أبو عمار', avatar: '' };
+const DEFAULT_PROFILE: Profile = { name: '', avatar: '' };
 const EMPTY_LIST: never[] = [];
 const EMPTY_ICONS: Record<string, string> = {};
 
@@ -314,7 +314,7 @@ export function useWallet() {
             if (Array.isArray(extra.rates)) setRates(clean(extra.rates));
             if (extra.icons && typeof extra.icons === 'object') setIcons(extra.icons);
             if (extra.profile && typeof extra.profile === 'object') {
-                setProfile({ name: String(extra.profile.name || DEFAULT_PROFILE.name), avatar: String(extra.profile.avatar || '') });
+                setProfile({ name: String(extra.profile.name || ''), avatar: String(extra.profile.avatar || '') });
             }
         }
     };

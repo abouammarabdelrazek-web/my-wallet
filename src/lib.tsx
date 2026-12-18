@@ -839,13 +839,13 @@ export function ProfileEditor({ wallet, compact }: { wallet: any; compact?: bool
     const file = useRef<HTMLInputElement>(null);
     const dirty = name.trim() !== (wallet.profile ? wallet.profile.name : '') || avatar !== (wallet.profile ? wallet.profile.avatar : '');
     const save = () => {
-        wallet.setProfile({ name: name.trim() || 'أبو عمار', avatar });
+        wallet.setProfile({ name: name.trim(), avatar });
         setNote('اتحفظ الاسم والصورة.');
     };
     return <div className="w-profile">
         <div className="w-profile-top">
             <button type="button" className="w-avatar w-avatar-lg" onClick={() => file.current && file.current.click()} aria-label="اختار صورة">
-                {avatar ? <img src={avatar} alt="" onError={() => setAvatar('')} /> : <span>{(name.trim() || 'أ').slice(0, 1)}</span>}
+                {avatar ? <img src={avatar} alt="" onError={() => setAvatar('')} /> : <span>{(name.trim() || 'ح').slice(0, 1)}</span>}
             </button>
             <div className="w-profile-actions">
                 <Btn variant="ghost" onClick={() => file.current && file.current.click()}>اختار صورة</Btn>
@@ -868,7 +868,7 @@ export function ProfileEditor({ wallet, compact }: { wallet: any; compact?: bool
                 }
             }} />
         </div>
-        <Field label="الاسم" value={name} onChange={setName} placeholder="اسمك" />
+        <Field label="الاسم" value={name} onChange={setName} placeholder="اكتب اسمك (اختياري)" />
         <div className="w-profile-save">
             <Btn onClick={save} className={dirty ? '' : 'is-idle'}>{busy ? 'لحظة…' : 'حفظ'}</Btn>
             {note ? <span className="w-help">{note}</span> : null}

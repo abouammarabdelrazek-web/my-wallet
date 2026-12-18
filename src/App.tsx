@@ -581,17 +581,18 @@ function Drawer({ open, onClose, path, hidden, onToggleHidden, wallet }: { open:
     const [profileOpen, setProfileOpen] = useState(false);
     const [photoBroken, setPhotoBroken] = useState(false);
     if (!open) return null;
-    const profile = wallet.profile || { name: 'أبو عمار', avatar: '' };
+    const profile = wallet.profile || { name: '', avatar: '' };
+    const shownName = (profile.name || '').trim() || 'حسابي';
     const photo = !photoBroken && profile.avatar ? profile.avatar : '';
     return createPortal(<div className="w-layer" dir="rtl" lang="ar">
         <button type="button" className="w-scrim" aria-label="اقفل القايمة" onClick={onClose} />
         <aside className="w-drawer" role="dialog" aria-modal="true" aria-label="القايمة">
             <button type="button" className="w-drawer-head" onClick={() => setProfileOpen(true)}>
                 <span className="w-avatar" aria-hidden="true">
-                    {photo ? <img src={photo} alt="" onError={() => setPhotoBroken(true)} /> : (profile.name.trim().slice(0, 1) || 'أ')}
+                    {photo ? <img src={photo} alt="" onError={() => setPhotoBroken(true)} /> : shownName.slice(0, 1)}
                 </span>
                 <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3, alignItems: 'flex-start' }}>
-                    <strong style={{ fontSize: 14 }}>{profile.name || 'أبو عمار'}</strong>
+                    <strong style={{ fontSize: 14 }}>{shownName}</strong>
                     <span style={{ fontSize: 11, color: 'var(--muted)' }}>My Wallet</span>
                 </div>
             </button>
