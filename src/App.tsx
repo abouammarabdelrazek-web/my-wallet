@@ -474,12 +474,13 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
             onChange={(value) => { setKind(value as any); setCategory(''); setError(''); setSaved(''); }}
         />
 
-        <Card>
-            <div className="w-field">
-                <span className="w-field-label">المبلغ بالجنيه</span>
-                <input className="w-input w-amount-input" dir="ltr" inputMode="decimal" autoComplete="off" placeholder="0"
+        <Card style={{ padding: '10px 12px' }}>
+            <span className="w-field-label">المبلغ بالجنيه</span>
+            <div className="w-amount-row">
+                <input className="w-amount-input" dir="ltr" inputMode="decimal" autoComplete="off" placeholder="0"
                     value={amount} onChange={(event) => { setAmount(cleanAmount(event.target.value)); setSaved(''); }}
                     onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); save(); } }} />
+                <span className="w-amount-cur">ج.م</span>
             </div>
         </Card>
 
