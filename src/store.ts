@@ -1,0 +1,257 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLocalState } from './ui';
+
+export type Account = { id: string; name: string; opening: number; color?: string };
+export type Tx = { id: string; d: string; t: 'in' | 'out' | 'tr'; amt: number; a: string; to?: string; c?: string; n?: string };
+
+export const DEFAULT_ACCOUNTS: Account[] = [
+    { id: 'cash', name: 'كاش', opening: 0 },
+    { id: 'card', name: 'كارت', opening: 0 },
+    { id: 'invest', name: 'استثمارات', opening: 0 },
+    { id: 'ads-center', name: 'إعلانات المركز', opening: 0 },
+    { id: 'ads-lala', name: 'إعلانات لالا', opening: 0 },
+    { id: 'fawry', name: 'فوري', opening: 0 },
+];
+
+export type Budget = { id: string; cat: string; limit: number };
+export type Planned = { id: string; title: string; amt: number; a: string; d: string; repeat?: string; done?: boolean };
+export type Goal = { id: string; title: string; target: number; saved: number; d?: string };
+export type Debt = { id: string; who: string; amt: number; dir: 'they' | 'me'; n?: string; done?: boolean };
+export type Asset = { id: string; title: string; value: number; n?: string };
+export type ListItem = { id: string; name: string; price?: number; bought?: boolean };
+export type ShopList = { id: string; title: string; a: string; items: ListItem[] };
+export type Warranty = { id: string; product: string; until: string; n?: string };
+export type Loyalty = { id: string; store: string; number: string };
+export type Rate = { id: string; code: string; name: string; rate: number };
+
+const ACCOUNTS_KEY = 'w1.accounts';
+const INDEX_KEY = 'w1.index';
+const SEEDED_KEY = 'w1.seeded';
+const EMPTY_ACCOUNTS: Account[] = [];
+const EMPTY_MONTHS: string[] = [];
+const EMPTY_TX: Tx[] = [];
+
+const BUDGETS_KEY = 'w1.budgets';
+const PLANNED_KEY = 'w1.planned';
+const GOALS_KEY = 'w1.goals';
+const DEBTS_KEY = 'w1.debts';
+const ASSETS_KEY = 'w1.assets';
+const LISTS_KEY = 'w1.lists';
+const WARRANTY_KEY = 'w1.warranties';
+const LOYALTY_KEY = 'w1.loyalty';
+const RATES_KEY = 'w1.rates';
+const ICONS_KEY = 'w1.icons';
+const EMPTY_LIST: never[] = [];
+const EMPTY_ICONS: Record<string, string> = {};
+
+export const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+export function monthOf(d: string) { return d.slice(0, 7); }
+
+export function monthLabel(month: string) {
+    const parts = month.split('-');
+    const year = parts[0] || '';
+    const index = Number(parts[1]) - 1;
+    return `${AR_MONTHS[index] || ''} ${year}`.trim();
+}
+
+export function shiftMonth(month: string, delta: number) {
+    const parts = month.split('-').map(Number);
+    const date = new Date(parts[0], parts[1] - 1 + delta, 1);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export function todayISO() {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+export function yesterdayISO() {
+    const now = new Date();
+    now.setDate(now.getDate() - 1);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+export function formatMoney(value: number) {
+    const safe = Number.isFinite(value) ? value : 0;
+    return `${safe.toLocaleString('en-US', { maximumFractionDigits: 2 })} ج.م`;
+}
+
+export function formatDay(date: string) {
+    const parts = date.split('-');
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}` : date;
+}
+
+export function newId(prefix: string) {
+    return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+export function isDate(value: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const parts = value.split('-').map(Number);
+    const date = new Date(parts[0], parts[1] - 1, parts[2]);
+    return date.getFullYear() === parts[0] && date.getMonth() === parts[1] - 1 && date.getDate() === parts[2];
+}
+
+/** One stored slice per month, so a long history never hits the per-value size limit. */
+export function MonthSlice({ month, list, onHydrate }: { month: string; list: Tx[] | undefined; onHydrate: (month: string, list: Tx[]) => void }) {
+    const [stored, setStored, saved] = useLocalState<Tx[]>(`w1.tx.${month}`, EMPTY_TX);
+    const loaded = useRef(false);
+
+    useEffect(() => {
+        if (!saved.ready || loaded.current) return;
+        loaded.current = true;
+        onHydrate(month, Array.isArray(stored) ? stored : []);
+    }, [saved.ready, stored]);
+
+    useEffect(() => {
+        if (!loaded.current || !saved.ready || list === undefined) return;
+        const current = JSON.stringify(Array.isArray(stored) ? stored : []);
+        const wanted = JSON.stringify(list);
+        if (current !== wanted) setStored(list);
+    }, [list, saved.ready]);
+
+    return null;
+}
+
+export function useWallet() {
+    const [accounts, setAccounts, accountsSaved] = useLocalState<Account[]>(ACCOUNTS_KEY, EMPTY_ACCOUNTS);
+    const [index, setIndex, indexSaved] = useLocalState<string[]>(INDEX_KEY, EMPTY_MONTHS);
+    const [seeded, setSeeded, seededSaved] = useLocalState<boolean>(SEEDED_KEY, false);
+    const [budgetsRaw, setBudgets, budgetsSaved] = useLocalState<Budget[]>(BUDGETS_KEY, EMPTY_LIST as Budget[]);
+    const [plannedRaw, setPlanned, plannedSaved] = useLocalState<Planned[]>(PLANNED_KEY, EMPTY_LIST as Planned[]);
+    const [goalsRaw, setGoals, goalsSaved] = useLocalState<Goal[]>(GOALS_KEY, EMPTY_LIST as Goal[]);
+    const [debtsRaw, setDebts, debtsSaved] = useLocalState<Debt[]>(DEBTS_KEY, EMPTY_LIST as Debt[]);
+    const [assetsRaw, setAssets, assetsSaved] = useLocalState<Asset[]>(ASSETS_KEY, EMPTY_LIST as Asset[]);
+    const [listsRaw, setLists, listsSaved] = useLocalState<ShopList[]>(LISTS_KEY, EMPTY_LIST as ShopList[]);
+    const [warrantiesRaw, setWarranties, warrantiesSaved] = useLocalState<Warranty[]>(WARRANTY_KEY, EMPTY_LIST as Warranty[]);
+    const [loyaltyRaw, setLoyalty, loyaltySaved] = useLocalState<Loyalty[]>(LOYALTY_KEY, EMPTY_LIST as Loyalty[]);
+    const [ratesRaw, setRates, ratesSaved] = useLocalState<Rate[]>(RATES_KEY, EMPTY_LIST as Rate[]);
+    const [iconsRaw, setIcons, iconsSaved] = useLocalState<Record<string, string>>(ICONS_KEY, EMPTY_ICONS);
+    const [byMonth, setByMonth] = useState<Record<string, Tx[]>>({});
+    const [hydrated, setHydrated] = useState<string[]>([]);
+
+    useEffect(() => {
+        if (!seededSaved.ready || seeded) return;
+        setSeeded(true);
+        if (!Array.isArray(accounts) || accounts.length === 0) setAccounts(DEFAULT_ACCOUNTS);
+    }, [seededSaved.ready, seeded, accounts]);
+
+    const safeAccounts = Array.isArray(accounts) ? accounts : EMPTY_ACCOUNTS;
+    const months = Array.isArray(index) ? index : EMPTY_MONTHS;
+    const ready = accountsSaved.ready && indexSaved.ready && seededSaved.ready && budgetsSaved.ready && plannedSaved.ready && goalsSaved.ready && debtsSaved.ready && assetsSaved.ready && listsSaved.ready && warrantiesSaved.ready && loyaltySaved.ready && ratesSaved.ready && iconsSaved.ready && months.every((month) => hydrated.indexOf(month) !== -1);
+
+    const hydrateMonth = (month: string, list: Tx[]) => {
+        setByMonth((prev) => (prev[month] ? prev : { ...prev, [month]: list }));
+        setHydrated((prev) => (prev.indexOf(month) === -1 ? prev.concat(month) : prev));
+    };
+
+    const allTx: Tx[] = [];
+    Object.keys(byMonth).forEach((month) => byMonth[month].forEach((tx) => allTx.push(tx)));
+    allTx.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+
+    const balances: Record<string, number> = {};
+    safeAccounts.forEach((account) => { balances[account.id] = Number(account.opening) || 0; });
+    allTx.forEach((tx) => {
+        const amount = Number(tx.amt) || 0;
+        if (tx.t === 'in') balances[tx.a] = (balances[tx.a] || 0) + amount;
+        else if (tx.t === 'out') balances[tx.a] = (balances[tx.a] || 0) - amount;
+        else {
+            balances[tx.a] = (balances[tx.a] || 0) - amount;
+            if (tx.to) balances[tx.to] = (balances[tx.to] || 0) + amount;
+        }
+    });
+
+    const total = safeAccounts.reduce((sum, account) => sum + (balances[account.id] || 0), 0);
+
+    const addTx = (tx: Tx) => {
+        const month = monthOf(tx.d);
+        setByMonth((prev) => ({ ...prev, [month]: (prev[month] || []).concat([tx]) }));
+        if (months.indexOf(month) === -1) setIndex(months.concat([month]).sort());
+    };
+
+    const deleteTx = (id: string) => {
+        setByMonth((prev) => {
+            const next: Record<string, Tx[]> = {};
+            Object.keys(prev).forEach((month) => { next[month] = prev[month].filter((tx) => tx.id !== id); });
+            return next;
+        });
+    };
+
+    const exportData = () => ({
+        app: 'mahfaza',
+        version: 2,
+        accounts: safeAccounts,
+        tx: byMonth,
+        extra: {
+            budgets: Array.isArray(budgetsRaw) ? budgetsRaw : [],
+            planned: Array.isArray(plannedRaw) ? plannedRaw : [],
+            goals: Array.isArray(goalsRaw) ? goalsRaw : [],
+            debts: Array.isArray(debtsRaw) ? debtsRaw : [],
+            assets: Array.isArray(assetsRaw) ? assetsRaw : [],
+            lists: Array.isArray(listsRaw) ? listsRaw : [],
+            warranties: Array.isArray(warrantiesRaw) ? warrantiesRaw : [],
+            loyalty: Array.isArray(loyaltyRaw) ? loyaltyRaw : [],
+            rates: Array.isArray(ratesRaw) ? ratesRaw : [],
+            icons: iconsRaw && typeof iconsRaw === 'object' ? iconsRaw : {},
+        },
+    });
+
+    const restoreData = (data: { accounts: Account[]; tx: Record<string, Tx[]>; extra?: any }) => {
+        setAccounts(data.accounts);
+        setByMonth(data.tx);
+        setIndex(Object.keys(data.tx).sort());
+        const extra = data.extra;
+        if (extra && typeof extra === 'object') {
+            if (Array.isArray(extra.budgets)) setBudgets(extra.budgets);
+            if (Array.isArray(extra.planned)) setPlanned(extra.planned);
+            if (Array.isArray(extra.goals)) setGoals(extra.goals);
+            if (Array.isArray(extra.debts)) setDebts(extra.debts);
+            if (Array.isArray(extra.assets)) setAssets(extra.assets);
+            if (Array.isArray(extra.lists)) setLists(extra.lists);
+            if (Array.isArray(extra.warranties)) setWarranties(extra.warranties);
+            if (Array.isArray(extra.loyalty)) setLoyalty(extra.loyalty);
+            if (Array.isArray(extra.rates)) setRates(extra.rates);
+            if (extra.icons && typeof extra.icons === 'object') setIcons(extra.icons);
+        }
+    };
+
+    return {
+        ready,
+        accounts: safeAccounts,
+        months,
+        byMonth,
+        hydrateMonth,
+        allTx,
+        balances,
+        total,
+        addTx,
+        deleteTx,
+        setAccounts,
+        budgets: Array.isArray(budgetsRaw) ? budgetsRaw : [],
+        setBudgets,
+        planned: Array.isArray(plannedRaw) ? plannedRaw : [],
+        setPlanned,
+        goals: Array.isArray(goalsRaw) ? goalsRaw : [],
+        setGoals,
+        debts: Array.isArray(debtsRaw) ? debtsRaw : [],
+        setDebts,
+        assets: Array.isArray(assetsRaw) ? assetsRaw : [],
+        setAssets,
+        lists: Array.isArray(listsRaw) ? listsRaw : [],
+        setLists,
+        warranties: Array.isArray(warrantiesRaw) ? warrantiesRaw : [],
+        setWarranties,
+        loyalty: Array.isArray(loyaltyRaw) ? loyaltyRaw : [],
+        setLoyalty,
+        rates: Array.isArray(ratesRaw) ? ratesRaw : [],
+        setRates,
+        icons: iconsRaw && typeof iconsRaw === 'object' ? iconsRaw : EMPTY_ICONS,
+        setIcons,
+        exportData,
+        restoreData,
+        message: accountsSaved.message || indexSaved.message || seededSaved.message || '',
+    };
+}
