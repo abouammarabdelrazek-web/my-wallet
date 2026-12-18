@@ -82,7 +82,15 @@ async function call(path: string, init: RequestInit, access?: string) {
         apikey: SUPABASE_ANON_KEY,
     };
     if (access) headers.Authorization = `Bearer ${access}`;
-    const response = await fetch(`${SUPABASE_URL}${path}`, { ...init, headers: { ...headers, ...(init.headers as Record<string, string> || {}) } });
+    /* مهلة قصوى: طلب معلّق مايفضلش ماسك الذاكرة على موبايل ضعيف */
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => { try { controller.abort(); } catch (error) { /* ignore */ } }, 15000) : null;
+    let response: Response;
+    try {
+        response = await fetch(`${SUPABASE_URL}${path}`, { ...init, signal: controller ? controller.signal : undefined, headers: { ...headers, ...(init.headers as Record<string, string> || {}) } });
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
     const text = await response.text();
     let data: any = null;
     try {

@@ -6,8 +6,9 @@ import './base.css';
 import './style.css';
 import './safe.css';
 import { purgeDemoData } from './purge';
+import { ErrorBoundary } from './guard';
 
 /* شيل البيانات التجريبية قبل ما التطبيق يقرأ أي حاجة من التخزين */
 purgeDemoData();
 
-createRoot(document.getElementById('root')!).render(<FileRouter><App /></FileRouter>);
+createRoot(document.getElementById('root')!).render(<ErrorBoundary><FileRouter><App /></FileRouter></ErrorBoundary>);
