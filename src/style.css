@@ -104,7 +104,7 @@ h1, h2, h3, p { margin: 0; }
 .w-more-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--green); font-weight: 700; background: none; border: 0; padding: 2px; cursor: pointer; }
 
 /* ============================================================ hero row */
-.w-hero-row { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; align-items: start; }
+.w-hero-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; align-items: start; }
 
 .w-ayah {
     position: relative; overflow: hidden; border-radius: 14px; order: 2;
@@ -113,25 +113,25 @@ h1, h2, h3, p { margin: 0; }
 .w-ayah img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .w-money {
     --acc: #3a7bd5;
-    position: relative; overflow: hidden; border-radius: 14px; order: 1; padding: 6px 7px 7px;
+    position: relative; overflow: hidden; border-radius: 14px; order: 1; padding: 9px 10px;
     display: flex; flex-direction: column; justify-content: flex-start; gap: 5px; min-height: 0; align-self: center;
     background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 24%, #0a1a2e) 0%, rgba(8, 18, 34, 0.95) 78%);
     border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
 }
-.w-money { position: relative; padding: 6px 7px 7px; }
+.w-money { position: relative; padding: 9px 10px; }
 .w-money-art { position: absolute; inset-inline-start: 10px; top: 10px; opacity: 0.9; }
 .w-money-art svg { width: 18px; height: 18px; }
-.w-money-top { display: flex; align-items: center; gap: 4px; min-width: 0; width: 100%; }
-.w-money-top .w-money-label { flex: 1; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-money-top { display: flex; align-items: center; gap: 5px; min-width: 0; width: 100%; }
+.w-money-top .w-money-label { flex: 1; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w-money-label { font-size: 9.5px; color: #b7cde8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w-money-value { display: flex; align-items: baseline; gap: 3px; justify-content: flex-start; min-width: 0; overflow: hidden; }
-.w-money-value bdi { font-size: 13px; font-weight: 700; letter-spacing: -0.3px; color: #fff; white-space: nowrap; }
-.w-money-value .w-amt.is-long bdi { font-size: 10.5px; }
-.w-money-value .w-cur { font-size: 8.5px; color: #cfe0f5; font-weight: 700; margin-inline-start: 3px; }
+.w-money-value bdi { font-size: 15.5px; font-weight: 700; letter-spacing: -0.3px; color: #fff; white-space: nowrap; }
+.w-money-value .w-amt.is-long bdi { font-size: 12px; }
+.w-money-value .w-cur { font-size: 9.5px; color: #cfe0f5; font-weight: 700; margin-inline-start: 3px; }
 .w-money-art { display: flex; align-items: flex-end; justify-content: flex-start; gap: 4px; color: var(--gold); }
 .w-money-art .up { color: var(--green); }
-.w-money-foot { font-size: 8.5px; color: #9fb6d4; display: flex; align-items: center; gap: 4px; }
+.w-money-foot { font-size: 9.5px; color: #9fb6d4; display: flex; align-items: center; gap: 4px; }
 .w-eye { background: none; border: 0; color: #9fb6d4; padding: 0; margin: 0; cursor: pointer; display: grid; place-items: center; flex: 0 0 auto; border-radius: 4px; width: 15px; height: 15px; }
 .w-eye:active { background: rgba(255, 255, 255, 0.08); }
 .w-eye:active { background: rgba(255,255,255,.08); }
@@ -231,17 +231,18 @@ h1, h2, h3, p { margin: 0; }
     font: inherit; font-size: 14px; font-weight: 600;
 }
 .w-input:focus { outline: none; border: 1px solid rgba(34, 224, 122, 0.85); box-shadow: none; }
+.w-amount-block { display: flex; flex-direction: column; gap: 6px; padding: 0 2px; }
 .w-amount-row {
     display: flex; align-items: baseline; gap: 6px; direction: rtl; justify-content: flex-start;
-    border: 1px solid var(--line); border-radius: 12px; background: rgba(4, 12, 24, 0.55);
-    padding: 5px 10px; margin-top: 4px;
+    border: 1px solid #23405f; border-radius: 12px; background: #10233a;
+    padding: 8px 12px;
 }
 .w-amount-row:focus-within { border: 1px solid rgba(34, 224, 122, 0.85); }
 .w-amount-input {
     flex: 0 0 auto; width: auto; min-width: 2ch; max-width: 72%; field-sizing: content;
     border: 0; outline: none; background: none; box-shadow: none;
-    font-family: inherit; font-size: 22px; font-weight: 700; letter-spacing: 0.4px; color: #fff;
-    text-align: right; padding: 0; min-height: 26px; line-height: 1.15;
+    font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: 0.3px; color: #fff;
+    text-align: right; padding: 0; min-height: 17px; line-height: 1.1;
     -webkit-appearance: none; appearance: none;
 }
 .w-amount-input::placeholder { color: rgba(255, 255, 255, 0.28); }

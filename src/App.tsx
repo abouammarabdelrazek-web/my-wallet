@@ -467,7 +467,7 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
             onChange={(value) => { setKind(value as any); setCategory(''); setError(''); setSaved(''); }}
         />
 
-        <Card style={{ padding: '8px 11px' }}>
+        <div className="w-amount-block">
             <span className="w-field-label">المبلغ بالجنيه</span>
             <div className="w-amount-row">
                 <input className="w-amount-input" dir="ltr" inputMode="decimal" autoComplete="off" placeholder="0"
@@ -475,7 +475,7 @@ function AddScreen({ wallet }: { wallet: Wallet }) {
                     onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); save(); } }} />
                 <span className="w-amount-cur">ج.م</span>
             </div>
-        </Card>
+        </div>
 
         {kind === 'tr' ? <>
             <Card>
