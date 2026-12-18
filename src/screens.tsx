@@ -1131,6 +1131,7 @@ export function Settings({ wallet, sync }: { wallet: W; sync: ReturnType<typeof 
                     <div className="w-kv"><dt>آخر مزامنة</dt><dd>{sync.at ? new Date(sync.at).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}</dd></div>
                     {sync.error ? <div className="w-help">{sync.error}</div> : null}
                     <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                        <Btn onClick={() => sync.pullForce()}>استرجاع من السحابة</Btn>
                         <Btn variant="ghost" onClick={() => sync.syncNow()}>ارفع دلوقتي</Btn>
                         <Btn variant="ghost" onClick={() => sync.leave()}>خروج</Btn>
                     </div>

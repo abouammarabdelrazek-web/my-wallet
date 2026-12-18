@@ -369,6 +369,23 @@ export function LineChart({ labels, values, color = '#22e07a', height = 170 }: {
     return <div className="w-chart-box" style={{ height }}><canvas ref={ref} /></div>;
 }
 
+export function Ring({ segments, size = 118, center, label }: { segments: { value: number; color: string }[]; size?: number; center?: string; label?: string }) {
+    const total = segments.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
+    let acc = 0;
+    const stops = (total > 0 ? segments : [{ value: 1, color: 'rgba(255,255,255,0.12)' }]).map((item) => {
+        const from = (acc / (total || 1)) * 100;
+        acc += Number(item.value) || 0;
+        const to = (acc / (total || 1)) * 100;
+        return `${item.color} ${from}% ${to}%`;
+    }).join(', ');
+    return <div className="w-ring" style={{ width: size, height: size, background: `conic-gradient(${stops})` }}>
+        <span className="w-ring-hole">
+            <b>{center}</b>
+            {label ? <em>{label}</em> : null}
+        </span>
+    </div>;
+}
+
 export function Donut({ segments, size = 132, center, label }: { segments: { value: number; color: string }[]; size?: number; center?: string; label?: string }) {
     const ref = useRef<HTMLCanvasElement | null>(null);
     const chart = useRef<any>(null);

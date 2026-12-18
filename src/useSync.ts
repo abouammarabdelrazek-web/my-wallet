@@ -21,8 +21,30 @@ export function useSync(ready: boolean, payload: unknown, restore: (data: any) =
         if (when !== undefined) setAt(when);
     };
 
+    const isPristine = (doc: any) => {
+        if (!doc) return true;
+        const accounts = Array.isArray(doc.accounts) ? doc.accounts : [];
+        const months = doc.tx && typeof doc.tx === 'object' ? doc.tx : {};
+        let txs = 0;
+        Object.keys(months).forEach((key) => { if (Array.isArray(months[key])) txs += months[key].length; });
+        const hasMoney = accounts.some((item: any) => Number(item && item.opening));
+        return txs === 0 && !hasMoney;
+    };
+
     const push = async (force = false) => {
         const json = JSON.stringify(payloadRef.current);
+        if (isPristine(payloadRef.current)) {
+            const check = await S.pullDoc();
+            if (check.ok && check.row && !isPristine(check.row.payload)) {
+                restore(check.row.payload);
+                baseRev.current = Number(check.row.rev) || 0;
+                S.writeSync({ rev: baseRev.current, at: check.row.updated_at, pending: false });
+                lastPushed.current = JSON.stringify(check.row.payload);
+                mark('synced', check.row.updated_at);
+                setError('');
+                return;
+            }
+        }
         const pending = S.readSync().pending;
         if (!force && json === lastPushed.current && !pending) return;
         setBusy(true);
@@ -174,5 +196,26 @@ export function useSync(ready: boolean, payload: unknown, restore: (data: any) =
         setError('');
     };
 
-    return { status, email, error, at, busy, signIn: (m: string, p: string) => enter('in', m, p), signUp: (m: string, p: string) => enter('up', m, p), leave, syncNow: () => push(true), openRemote };
+    const pullForce = async () => {
+        setBusy(true);
+        setError('');
+        try {
+            const pulled = await S.pullDoc();
+            if (!pulled.ok) { setError(pulled.error || 'مش عرفت أجيب بياناتك من السحابة.'); return false; }
+            if (!pulled.row) { setError('مفيش نسخة محفوظة على السحابة للحساب ده.'); return false; }
+            restore(pulled.row.payload);
+            baseRev.current = Number(pulled.row.rev) || 0;
+            S.writeSync({ rev: baseRev.current, at: pulled.row.updated_at, pending: false });
+            lastPushed.current = JSON.stringify(pulled.row.payload);
+            mark('synced', pulled.row.updated_at);
+            return true;
+        } catch (failure) {
+            setError('النت واقف — جرّب تاني.');
+            return false;
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return { status, email, error, at, busy, pullForce, signIn: (m: string, p: string) => enter('in', m, p), signUp: (m: string, p: string) => enter('up', m, p), leave, syncNow: () => push(true), openRemote };
 }

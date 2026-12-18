@@ -8,7 +8,7 @@ import {
     Account, DEFAULT_ACCOUNTS, MonthSlice, Tx, formatMoney, isDate, monthLabel, newId, shiftMonth, todayISO, yesterdayISO, useWallet,
 } from './store';
 import {
-    AccountChips, Amount, Bar, Btn, Card, CatPicker, Chips, ColorPicker, DateField, Donut, Empty, Field, Icon,
+    AccountChips, Amount, Bar, Btn, Card, CatPicker, Chips, ColorPicker, DateField, Donut, Ring, Empty, Field, Icon,
     IconPicker, LineChart, ScreenHead, SectionHead, TxList, accountColor, accountIcon, accountName,
     catStyle, cleanAmount, money, setAmountsHidden, suggestFor, useToast, Toast, dayLabel,
 } from './lib';
@@ -164,7 +164,7 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
             <SectionHead title={`ملخص ${monthLabel(now)}`} action={<Link className="w-more-link" to="/report">التفاصيل <ChevronLeft size={13} /></Link>} />
             <Card style={{ marginTop: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <Donut size={118}
+                    <Ring size={118}
                         center={money(spent)}
                         label="مصروفات"
                         segments={[
@@ -673,9 +673,12 @@ export function App() {
     setAmountsHidden(!!hidden);
 
     useEffect(() => {
-        const timer = setTimeout(() => setSplash(false), 1150);
+        const timer = setTimeout(() => setSplash(false), 550);
         return () => clearTimeout(timer);
     }, []);
+    useEffect(() => {
+        if (wallet.ready) setSplash(false);
+    }, [wallet.ready]);
 
     useEffect(() => {
         const onHash = () => { setPath(window.location.hash.replace(/^#/, '') || '/'); window.scrollTo({ top: 0 }); };
