@@ -111,25 +111,27 @@ h1, h2, h3, p { margin: 0; }
 .w-more-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--green); font-weight: 700; background: none; border: 0; padding: 2px; cursor: pointer; }
 
 /* ============================================================ hero row */
-.w-hero-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+.w-hero-row { display: flex; flex-direction: column; gap: 10px; }
 
 .w-ayah {
-    position: relative; border-radius: 18px; overflow: hidden; padding: 3px;
-    background: linear-gradient(150deg, #f0c761, #8a6a1f 45%, #f7dd94 100%);
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), 0 0 22px rgba(245, 184, 61, 0.18);
-    min-height: 168px;
+    position: relative; overflow: hidden; border-radius: 18px;
+    background: #07182b; border: 1px solid rgba(240, 199, 97, 0.42);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), 0 0 22px rgba(245, 184, 61, 0.16);
+    aspect-ratio: 732 / 245;
 }
-.w-ayah-img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 15px; }
+.w-ayah-img { width: 100%; height: 100%; display: block; object-fit: contain; }
 
 .w-money {
     position: relative; overflow: hidden; border-radius: 20px; padding: 12px 14px;
-    display: flex; flex-direction: column; justify-content: space-between; min-height: 168px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 0;
     background:
         radial-gradient(90% 80% at 100% 0%, rgba(34, 224, 122, 0.24) 0%, transparent 60%),
         linear-gradient(160deg, rgba(20, 58, 96, 0.95) 0%, rgba(8, 26, 48, 0.98) 100%);
     border: 1px solid rgba(60, 200, 160, 0.34);
     box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45), 0 0 26px rgba(34, 224, 122, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
+.w-money { position: relative; padding: 14px 16px; }
+.w-money-art { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); opacity: 0.95; }
 .w-money-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .w-money-label { font-size: 11.5px; color: #b7cde8; font-weight: 600; }
 .w-money-value { display: flex; align-items: baseline; gap: 4px; justify-content: flex-end; }

@@ -293,14 +293,15 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (val
 }
 
 /* ------------------------------------------------------------------ tx rows */
-export function TxRow({ wallet, tx, manage, onDelete }: { wallet: any; tx: any; manage?: boolean; onDelete?: () => void }) {
+export function TxRow({ wallet, tx, onOpen }: { wallet: any; tx: any; onOpen?: () => void }) {
     const title = tx.t === 'tr' ? 'تحويل' : (tx.c || (tx.t === 'in' ? 'دخل' : 'مصروف'));
     const detail = tx.t === 'tr'
         ? `${accountName(wallet, tx.a)} ← ${accountName(wallet, tx.to)}`
         : accountName(wallet, tx.a);
     const look = tx.t === 'tr' ? { icon: 'exchange', color: '#a78bfa' } : catStyle(tx.c);
     const tone = tx.t === 'in' ? 'is-in' : tx.t === 'tr' ? 'is-tr' : 'is-out';
-    return <div className="w-tx">
+    return <div className="w-tx" role={onOpen ? 'button' : undefined} tabIndex={onOpen ? 0 : undefined}
+        onClick={onOpen} onKeyDown={onOpen ? (event) => { if (event.key === 'Enter') onOpen(); } : undefined}>
         <span className={`w-tx-ico ${tone}`} style={{ '--cat': look.color } as React.CSSProperties} aria-hidden="true">
             <Icon name={look.icon} size={18} />
         </span>
@@ -311,14 +312,13 @@ export function TxRow({ wallet, tx, manage, onDelete }: { wallet: any; tx: any; 
         <span className={`w-tx-amt ${tone}`}>
             <Amount value={tx.amt} sign={tx.t === 'in' ? '+' : tx.t === 'out' ? '−' : ''} />
         </span>
-        {manage ? <button type="button" className="w-tx-del" aria-label="حذف" onClick={onDelete}><Trash2 size={15} /></button> : null}
     </div>;
 }
 
-export function TxList({ wallet, txs, manage, onDelete }: { wallet: any; txs: any[]; manage?: boolean; onDelete?: (id: string) => void }) {
+export function TxList({ wallet, txs, onOpen }: { wallet: any; txs: any[]; onOpen?: (id: string) => void }) {
     return <div className="w-tx-list">
-        {txs.map((tx) => <TxRow key={tx.id} wallet={wallet} tx={tx} manage={manage}
-            onDelete={onDelete ? () => onDelete(tx.id) : undefined} />)}
+        {txs.map((tx) => <TxRow key={tx.id} wallet={wallet} tx={tx}
+            onOpen={onOpen ? () => onOpen(tx.id) : undefined} />)}
     </div>;
 }
 

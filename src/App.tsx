@@ -66,19 +66,12 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
         return <AccountDetail wallet={wallet} account={detailAccount} onBack={() => setDetail('')} />;
     }
 
-    const tiles = [
-        { to: '/accounts', label: 'الحسابات', icon: 'wallet', color: '#38bdf8' },
-        { to: '/expenses', label: 'المصروفات', icon: 'cart', color: '#f472b6' },
-        { to: '/income', label: 'الإيرادات', icon: 'trend', color: '#22e07a' },
-        { to: '/report', label: 'التقارير', icon: 'chart', color: '#a78bfa' },
-        { to: '/budgets', label: 'الميزانيات', icon: 'pie', color: '#c084fc' },
-        { to: '/goals', label: 'الأهداف', icon: 'target', color: '#22d3ee' },
-        { to: '/debts', label: 'الديون', icon: 'handshake', color: '#f5b83d' },
-        { to: '/assets', label: 'الأصول', icon: 'package', color: '#fbbf24' },
-    ];
 
     return <>
         <div className="w-hero-row">
+            <div className="w-ayah">
+                <img className="w-ayah-img" src="./ayah-card.jpg" alt="آية من سورة الكهف" />
+            </div>
             <div className="w-money">
                 <div className="w-money-top">
                     <span className="w-money-label">إجمالي المال</span>
@@ -92,9 +85,6 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
                     <span>{monthTx.length} حركة الشهر ده</span>
                 </div>
             </div>
-            <div className="w-ayah">
-                <img className="w-ayah-img" src="./ayah-card.jpg" alt="آية من سورة الكهف" />
-            </div>
         </div>
 
         {assetsTotal(wallet) > 0 ? <div className="w-total-strip">
@@ -102,13 +92,6 @@ function Home({ wallet, onSearch, onAlerts, alerts }: { wallet: Wallet; onSearch
             <span>الإجمالي <b>{money(wallet.total + assetsTotal(wallet))} ج.م</b></span>
         </div> : null}
 
-        <div className="w-tiles">
-            {tiles.map((tile) => <Link key={tile.to} to={tile.to} className="w-tile"
-                style={{ '--tile-color': tile.color, '--tile-glow': `${tile.color}22` } as React.CSSProperties}>
-                <span className="w-tile-ico" aria-hidden="true"><Icon name={tile.icon} size={25} /></span>
-                <span className="w-tile-name">{tile.label}</span>
-            </Link>)}
-        </div>
 
         <div>
             <SectionHead title="الحسابات" action={<Link className="w-more-link" to="/accounts">عرض الكل <ChevronLeft size={13} /></Link>} />

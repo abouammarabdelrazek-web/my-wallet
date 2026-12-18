@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Filter, Plus, Search, TrendingDown, TrendingUp } from 'lucide-react';
 import { useSync } from './useSync';
 import { syncConfigured } from './sync';
@@ -42,6 +43,7 @@ export function Records({ wallet }: { wallet: W }) {
     const [from, setFrom] = useState('');
     const [to, setTo] = useState('');
     const [advanced, setAdvanced] = useState(false);
+    const [sel, setSel] = useState('');
 
     const categories = Array.from(new Set(wallet.allTx.filter((tx: Tx) => tx.t === 'out' && tx.c).map((tx: Tx) => String(tx.c))));
     const needle = query.trim().toLowerCase();
@@ -63,6 +65,7 @@ export function Records({ wallet }: { wallet: W }) {
     const income = sumOf(list, 'in');
     const expense = sumOf(list, 'out');
     const transfer = sumOf(list, 'tr');
+    const selTx: Tx | null = sel ? (list.filter((tx: Tx) => tx.id === sel)[0] || null) : null;
 
     const days: { day: string; items: Tx[] }[] = [];
     list.forEach((tx: Tx) => {
@@ -149,11 +152,37 @@ export function Records({ wallet }: { wallet: W }) {
                 ? <Empty icon="receipt" title="مفيش حركات مطابقة" note="جرّب تشيل فلتر أو تدور بكلمة تانية." />
                 : days.map((group) => <div key={group.day}>
                     <div className="w-day-label"><span>{dayLabel(group.day)}</span><span>{formatMoney(group.items.reduce((s, t) => s + (Number(t.amt) || 0), 0))}</span></div>
-                    <TxList wallet={wallet} txs={group.items} manage onDelete={(id: string) => wallet.deleteTx(id)} />
+                    <TxList wallet={wallet} txs={group.items} onOpen={setSel} />
                 </div>)}
         </Card>
 
         <Btn onClick={() => back('/add')}><Plus size={19} /> إضافة حركة جديدة</Btn>
+
+        {selTx ? createPortal(<div className="w-sheet-layer" dir="rtl" lang="ar" onClick={() => setSel('')}>
+            <div className="w-sheet" onClick={(event) => event.stopPropagation()}>
+                <div className="w-sheet-grab" />
+                <SectionHead title="تفاصيل الحركة" />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 2px' }}>
+                    <span className="w-tx-ico" style={{ '--cat': (selTx.t === 'tr' ? '#a78bfa' : catStyle(selTx.c).color) } as React.CSSProperties}>
+                        <Icon name={selTx.t === 'tr' ? 'exchange' : catStyle(selTx.c).icon} size={18} />
+                    </span>
+                    <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <b style={{ fontSize: 14 }}>{selTx.t === 'tr' ? 'تحويل' : (selTx.c || (selTx.t === 'in' ? 'دخل' : 'مصروف'))}</b>
+                        <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{formatDateAr(selTx.d)}</span>
+                    </span>
+                    <span style={{ marginInlineStart: 'auto' }} className={`w-tx-amt ${selTx.t === 'in' ? 'is-in' : selTx.t === 'tr' ? 'is-tr' : 'is-out'}`}>
+                        <Amount value={selTx.amt} sign={selTx.t === 'in' ? '+' : selTx.t === 'out' ? '−' : ''} />
+                    </span>
+                </div>
+                <dl style={{ margin: 0 }}>
+                    <div className="w-kv"><dt>الحساب</dt><dd>{accountName(wallet, selTx.a)}</dd></div>
+                    {selTx.t === 'tr' ? <div className="w-kv"><dt>إلى حساب</dt><dd>{accountName(wallet, selTx.to)}</dd></div> : null}
+                    {selTx.n ? <div className="w-kv"><dt>ملاحظة</dt><dd>{selTx.n}</dd></div> : null}
+                    <div className="w-kv"><dt>النوع</dt><dd>{selTx.t === 'in' ? 'دخل' : selTx.t === 'tr' ? 'تحويل' : 'مصروف'}</dd></div>
+                </dl>
+                <Btn variant="ghost" onClick={() => { wallet.deleteTx(selTx.id); setSel(''); }}>حذف الحركة</Btn>
+            </div>
+        </div>, document.body) : null}
     </>;
 }
 
