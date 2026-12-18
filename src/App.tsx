@@ -52,7 +52,7 @@ function useAlerts(wallet: Wallet) {
 /* ------------------------------------------------------------------ ayah */
 function AyahCard() {
     return <div className="w-ayah">
-        <img src="./ayah-card.png" width={768} height={478} alt="بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ وَلَوْلَا إِذْ دَخَلْتَ جَنَّتَكَ قُلْتَ مَا شَاءَ اللَّهُ لَا قُوَّةَ إِلَّا بِاللَّهِ [الكهف: ٣٩]" decoding="async" fetchPriority="high" />
+        <img src="./ayah-card.webp" width={768} height={478} alt="بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ وَلَوْلَا إِذْ دَخَلْتَ جَنَّتَكَ قُلْتَ مَا شَاءَ اللَّهُ لَا قُوَّةَ إِلَّا بِاللَّهِ [الكهف: ٣٩]" decoding="async" fetchPriority="high" />
     </div>;
 }
 
