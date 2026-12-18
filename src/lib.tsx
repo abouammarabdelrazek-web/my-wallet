@@ -118,8 +118,8 @@ export const PALETTE = [
 ];
 
 const WALLET_PRESETS: { keys: string[]; color: string; icon: string }[] = [
-    { keys: ['فودافون', 'vodafone'], color: '#e60000', icon: 'signal' },
-    { keys: ['اتصالات', 'etisalat'], color: '#00a651', icon: 'dish' },
+    { keys: ['فودافون', 'vodafone'], color: '#e60000', icon: 'phone' },
+    { keys: ['اتصالات', 'etisalat'], color: '#00a651', icon: 'phone' },
     { keys: ['اورنج', 'أورنج', 'orange'], color: '#ff7900', icon: 'phone' },
     { keys: ['انستاباي', 'إنستاباي', 'instapay'], color: '#00b3a4', icon: 'bolt' },
     { keys: ['cib'], color: '#0b3d91', icon: 'bank' },

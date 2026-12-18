@@ -58,10 +58,11 @@ a { color: inherit; text-decoration: none; }
 button { font-family: inherit; }
 h1, h2, h3, p { margin: 0; }
 
+.w-app.is-form { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 .w-app {
     max-width: 480px;
     margin: 0 auto;
-    padding: max(10px, env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom));
+    padding: max(10px, env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: 16px;

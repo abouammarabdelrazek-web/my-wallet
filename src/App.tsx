@@ -516,11 +516,14 @@ const NAV = [
 ];
 
 function NavBar({ path }: { path: string }) {
+    const isForm = path === '/add' || path.indexOf('/edit') === 0;
     return <nav className="w-nav" dir="rtl">
         <div className="w-nav-inner">
             {NAV.map((item) => item.to === '/add'
-                ? <button key={item.to} type="button" className="w-nav-fab" aria-label="إضافة حركة"
-                    onClick={() => { window.location.hash = '/add'; }}><Plus size={26} /></button>
+                ? (isForm
+                    ? <span key={item.to} aria-hidden="true" />
+                    : <button key={item.to} type="button" className="w-nav-fab" aria-label="إضافة حركة"
+                        onClick={() => { window.location.hash = '/add'; }}><Plus size={26} /></button>)
                 : <button key={item.to} type="button"
                     className={`w-nav-item${path === item.to ? ' is-on' : ''}`}
                     onClick={() => { window.location.hash = item.to; }}>
@@ -706,7 +709,7 @@ export function App() {
     return <FileCard lang="ar" dir="rtl">
         {splash ? <Splash /> : null}
         {wallet.months.map((month) => <MonthSlice key={month} month={month} list={wallet.byMonth[month]} onHydrate={wallet.hydrateMonth} />)}
-        <div className="w-app" key={hidden ? 'hidden' : 'shown'}>
+        <div className={`w-app${path === '/add' || path.indexOf('/edit') === 0 ? ' is-form' : ''}`} key={hidden ? 'hidden' : 'shown'}>
             {path === '/' ? <div className="w-top">
                 <div className="w-brand">
                     <span className="w-brand-ico" aria-hidden="true"><Wallet size={22} /></span>
