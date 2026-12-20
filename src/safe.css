@@ -1,0 +1,34 @@
+/* وضع آمن (?safe=1): بدون تدرجات ولا ظلال ولا لمعات — للتشخيص فقط */
+html.is-safe body { background: #061726 !important; }
+html.is-safe body::before { display: none !important; }
+html.is-safe *,
+html.is-safe *::before,
+html.is-safe *::after {
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    animation: none !important;
+    transition: none !important;
+}
+html.is-safe .w-card,
+html.is-safe .w-sheet,
+html.is-safe .w-tile,
+html.is-safe .w-cat,
+html.is-safe .w-chip,
+html.is-safe .w-acc,
+html.is-safe .w-nav,
+html.is-safe .w-modal,
+html.is-safe .w-stat {
+    background: #0d2338 !important;
+    border: 1px solid #1e3a55 !important;
+}
+html.is-safe .w-nav-fab,
+html.is-safe .w-btn.is-primary {
+    background: #1ec97a !important;
+    color: #04210f !important;
+}
+html.is-safe .w-btn.is-ghost { background: #10283d !important; color: #dbe7f7 !important; border-color: #1e3a55 !important; }
+html.is-safe .is-on { background: #14472f !important; border-color: #1ec97a !important; }
